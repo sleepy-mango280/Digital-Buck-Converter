@@ -1,0 +1,12 @@
+Synchronous buck: periodic steady state for ripple and efficiency
+.include parameters.inc
+.include operating_point.inc
+.include power_stage.inc
+
+* A current sink draws no ripple current, so all inductor ripple flows in the
+* output capacitor. It also adds no damping, which is the harsher case.
+Iload out 0 {iload}
+
+* Only the tail is stored, after the LC transient (time constant 2L/R) decays.
+.tran 20n {t_stop} {t_record} 20n uic
+.end

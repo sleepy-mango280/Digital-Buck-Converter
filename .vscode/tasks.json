@@ -1,0 +1,19 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Test: all",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 4 --dist loadfile",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: power stage",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_power_stage.py",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

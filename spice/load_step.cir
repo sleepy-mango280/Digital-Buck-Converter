@@ -1,0 +1,9 @@
+Synchronous buck: open-loop load step at fixed duty
+.include parameters.inc
+.include operating_point.inc
+.include power_stage.inc
+
+Iload out 0 PWL(0 {i_low} {t_step} {i_low} {t_step + t_edge} {i_high})
+
+.tran 50n {t_stop} {t_record} 50n uic
+.end

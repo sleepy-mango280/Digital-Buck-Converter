@@ -1,0 +1,33 @@
+{
+  "converter": {
+    "vin_nom": {"value": 12.0, "unit": "V", "note": "nominal input"},
+    "vin_min": {"value": 10.0, "unit": "V", "note": "lowest input"},
+    "vin_max": {"value": 14.0, "unit": "V", "note": "highest input"},
+    "vout_ref": {"value": 5.0, "unit": "V", "note": "regulated output"},
+    "iout_max": {"value": 2.0, "unit": "A", "note": "rated load"},
+    "fsw": {"value": 100e3, "unit": "Hz", "note": "switching frequency"},
+    "l_out": {"value": 47e-6, "unit": "H", "note": "output inductor"},
+    "r_dcr": {"value": 30e-3, "unit": "ohm", "note": "inductor winding resistance"},
+    "c_out": {"value": 220e-6, "unit": "F", "note": "output capacitor"},
+    "r_esr": {"value": 30e-3, "unit": "ohm", "note": "capacitor series resistance"},
+    "r_on": {"value": 20e-3, "unit": "ohm", "note": "each switch, on"},
+    "t_dead": {"value": 100e-9, "unit": "s", "note": "assumed; delays both turn-on edges"}
+  },
+  "body_diode": {
+    "d_is": {"value": 1e-12, "unit": "A", "note": "assumed generic silicon diode"},
+    "d_n": {"value": 1.0, "unit": "", "note": "emission coefficient"},
+    "d_rs": {"value": 10e-3, "unit": "ohm", "note": "diode series resistance"}
+  },
+  "load_step": {
+    "i_low": {"value": 1.0, "unit": "A", "note": "load before the step"},
+    "i_high": {"value": 2.0, "unit": "A", "note": "load after the step"},
+    "t_edge": {"value": 100e-9, "unit": "s", "note": "assumed load slew time"}
+  },
+  "targets": {
+    "f_cross": {"value": 5e3, "unit": "Hz", "note": "loop crossover"},
+    "pm_min": {"value": 50.0, "unit": "deg", "note": "phase margin"},
+    "gm_min": {"value": 8.0, "unit": "dB", "note": "gain margin"},
+    "sse_max": {"value": 0.02, "unit": "", "note": "relative steady-state error"},
+    "settle_band": {"value": 0.01, "unit": "", "note": "half the static error budget"}
+  }
+}
