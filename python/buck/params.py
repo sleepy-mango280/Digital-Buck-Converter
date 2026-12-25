@@ -1,5 +1,3 @@
-"""Access to config/parameters.json, the single source of component values."""
-
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,7 +7,6 @@ PARAMETER_FILE = ROOT / "config" / "parameters.json"
 
 
 def load(**overrides):
-    """Return all parameters as one flat namespace in SI units."""
     groups = json.loads(PARAMETER_FILE.read_text())
     flat = {}
     for group in groups.values():
@@ -24,5 +21,4 @@ def load(**overrides):
 
 
 def spice_include(values):
-    """Format name/value pairs as SPICE .param lines at full double precision."""
-    return "".join(f".param {k} = {v!r}\n" for k, v in values.items())
+    return "".join(f".param {k} = {float(v)!r}\n" for k, v in values.items())

@@ -4,7 +4,7 @@
     {
       "label": "Test: all",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 4 --dist loadfile",
+      "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 2 --dist loadfile",
       "group": { "kind": "test", "isDefault": true },
       "problemMatcher": []
     },
@@ -12,6 +12,13 @@
       "label": "Results: power stage",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_power_stage.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: small-signal model",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_small_signal.py",
       "group": "build",
       "problemMatcher": []
     }

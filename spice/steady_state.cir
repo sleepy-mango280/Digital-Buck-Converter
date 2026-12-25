@@ -1,6 +1,7 @@
 Synchronous buck: periodic steady state for ripple and efficiency
 .include parameters.inc
 .include operating_point.inc
+.include fixed_drive.inc
 .include power_stage.inc
 
 * A current sink draws no ripple current, so all inductor ripple flows in the

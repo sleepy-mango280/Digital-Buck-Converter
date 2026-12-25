@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 
 from buck import params
@@ -10,5 +11,6 @@ def test_override_is_applied_and_typos_are_rejected():
 
 
 def test_spice_include_preserves_precision():
-    line = params.spice_include({"duty": 1 / 3})
-    assert float(line.split("=")[1]) == 1 / 3
+    for value in (1 / 3, np.float64(1 / 3)):
+        line = params.spice_include({"duty": value})
+        assert float(line.split("=")[1]) == 1 / 3

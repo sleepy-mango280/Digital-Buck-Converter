@@ -1,0 +1,12 @@
+Synchronous buck: small sinusoidal perturbation of duty, supply, or load
+.include parameters.inc
+.include operating_point.inc
+.include gate_waveforms.inc
+.include power_stage.inc
+
+* Duty perturbation is already contained in the gate waveforms.
+Vin   in  0 SIN({vin} {vin_ac} {f_ac})
+Iload out 0 SIN({iload} {iload_ac} {f_ac})
+
+.tran 20n {t_stop} {t_record} 20n uic
+.end

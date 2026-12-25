@@ -1,0 +1,12 @@
+Synchronous buck: simultaneous large step of duty and supply
+.include parameters.inc
+.include operating_point.inc
+.include gate_waveforms.inc
+.include power_stage.inc
+
+* The duty step is contained in the gate waveforms.
+Vin   in  0 PWL(0 {vin} {t_step} {vin} {t_step + t_edge} {vin_after})
+Iload out 0 {iload}
+
+.tran 50n {t_stop} {t_record} 50n uic
+.end

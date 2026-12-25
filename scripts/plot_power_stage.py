@@ -1,19 +1,11 @@
-"""Simulate the open-loop power stage and plot it against the hand equations.
-
-Writes figures and a numeric summary to results/.
-"""
-
 import json
 import sys
 from pathlib import Path
-
 import matplotlib
 import numpy as np
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "python"))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
-
 from buck import params, plotting, spice  # noqa: E402
 from buck import power_stage as ps  # noqa: E402
 
@@ -21,7 +13,6 @@ OUT = params.ROOT / "results"
 VINS = (10.0, 12.0, 14.0)
 LOADS = (0.1, 0.2, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0)
 C = plotting.SERIES
-
 
 def plot_waveforms(p, op, wave):
     t_sw = 1 / p.fsw
@@ -43,7 +34,7 @@ def plot_waveforms(p, op, wave):
                                                 + ax.lines[0].get_ydata().min()) / 2
         for sign in (-1, 1):
             ax.axhline(centre + sign * half, color=plotting.MUTED, ls="--", lw=1,
-                       label="Predicted peak-to-peak" if sign > 0 else None)
+                       label="Predicted peak to peak" if sign > 0 else None)
         ax.margins(y=0.25)
         ax.legend(loc="upper right")
     fig.suptitle(f"Steady state at {op.vin:g} V in, {op.iout:g} A (ngspice)")
@@ -53,7 +44,6 @@ def plot_waveforms(p, op, wave):
 def plot_efficiency(p, ops, sims):
     fig, (left, right) = plt.subplots(1, 2, figsize=(11, 4.4))
     for color, vin in zip(C, VINS):
-        # Two segments: the dead-time formula has no branch near zero valley current.
         for grid in (np.linspace(0.1, 0.24, 20), np.linspace(0.38, 2, 60)):
             left.plot(grid, [100 * ps.operating_point(p, vin, i).efficiency for i in grid],
                       color=color, label=f"{vin:g} V input" if grid[0] > 0.3 else None)
