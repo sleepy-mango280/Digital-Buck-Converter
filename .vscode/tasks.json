@@ -4,7 +4,7 @@
     {
       "label": "Test: all",
       "type": "shell",
-      "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 2 --dist loadfile",
+      "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 3 --dist loadfile",
       "group": { "kind": "test", "isDefault": true },
       "problemMatcher": []
     },
@@ -19,6 +19,13 @@
       "label": "Results: small-signal model",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_small_signal.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: compensator",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_compensator.py",
       "group": "build",
       "problemMatcher": []
     }

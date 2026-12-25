@@ -177,3 +177,17 @@ def duty_line_steps(p, op, duty_after, vin_after, t, count=8, workers=4):
         return period_average(wave["time"], wave["v(out)"], 1 / p.fsw, t)
     with ThreadPoolExecutor(workers) as pool:
         return np.array(list(pool.map(one, positions)))
+
+
+def replay_load_step(p, op, duties, t_step):
+    """Drive the circuit with a recorded duty sequence, one value per period."""
+    duties = np.asarray(duties)
+
+    def latched(t):
+        # Rounding must not move an edge computed at a period boundary back a period.
+        k = np.floor(t * p.fsw + 1e-9).astype(int)
+        return duties[np.minimum(k, len(duties) - 1)]
+
+    t_stop = len(duties) / p.fsw
+    return run(p, "load_step_replay", "load_step_replay", t_step=t_step, t_stop=t_stop,
+               gates=modulated_gates(p, latched, t_stop), **initial_state(op))

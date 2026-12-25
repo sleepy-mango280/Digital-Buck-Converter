@@ -1,0 +1,11 @@
+Synchronous buck: load step with a prescribed duty sequence
+.include parameters.inc
+.include operating_point.inc
+.include gate_waveforms.inc
+.include power_stage.inc
+
+Vin   in  0 {vin}
+Iload out 0 PWL(0 {i_low} {t_step} {i_low} {t_step + t_edge} {i_high})
+
+.tran 20n {t_stop} 0 20n uic
+.end

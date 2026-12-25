@@ -23,6 +23,13 @@
     "i_high": {"value": 2.0, "unit": "A", "note": "load after the step"},
     "t_edge": {"value": 100e-9, "unit": "s", "note": "assumed load slew time"}
   },
+  "voltage_loop": {
+    "f_zero": {"value": 900.0, "unit": "Hz", "note": "compensator zero pair"},
+    "zeta_zero": {"value": 0.7, "unit": "", "note": "damping of the zero pair"},
+    "f_pole": {"value": 33e3, "unit": "Hz", "note": "compensator high-frequency pole"},
+    "duty_min": {"value": 0.05, "unit": "", "note": "lower duty clamp"},
+    "duty_max": {"value": 0.9, "unit": "", "note": "upper duty clamp"}
+  },
   "targets": {
     "f_cross": {"value": 5e3, "unit": "Hz", "note": "loop crossover"},
     "pm_min": {"value": 50.0, "unit": "deg", "note": "phase margin"},

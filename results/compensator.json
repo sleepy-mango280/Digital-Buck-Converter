@@ -1,0 +1,152 @@
+{
+  "source": "calculated and simulated; no hardware measurement",
+  "compensator": {
+    "gain": 774.7656054076956,
+    "f_zero": 900.0,
+    "zeta": 0.7,
+    "f_pole": 33000.0
+  },
+  "b": [
+    2.566139882131558,
+    -4.929121615673265,
+    2.370869092819521
+  ],
+  "a": [
+    1.0,
+    -0.9819683239985402,
+    -0.018031676001459798
+  ],
+  "margins": {
+    "10 V": {
+      "f_cross": 4324.085007529307,
+      "phase": 56.33989960556437,
+      "gain_db": 12.140361374847148,
+      "f_phase_cross": 17527.412652796953,
+      "peak_sensitivity": 1.4043076126806138,
+      "peak_complementary": 1.1807150814881353
+    },
+    "12 V": {
+      "f_cross": 5036.463967619925,
+      "phase": 56.09632631331557,
+      "gain_db": 10.34854563270022,
+      "f_phase_cross": 18228.442423192468,
+      "peak_sensitivity": 1.4997340338044662,
+      "peak_complementary": 1.1695733317552928
+    },
+    "14 V": {
+      "f_cross": 5793.18097993976,
+      "phase": 55.20913355435893,
+      "gain_db": 8.806376258125134,
+      "f_phase_cross": 18684.368761424248,
+      "peak_sensitivity": 1.6265099099470075,
+      "peak_complementary": 1.1617027406371159
+    }
+  },
+  "averaged_model": {
+    "f_cross": 5000.001160845892,
+    "phase": 54.94055520354247,
+    "gain_db": 11.041330474457753,
+    "f_phase_cross": 17559.24338906944,
+    "peak_sensitivity": 1.493262818462093,
+    "peak_complementary": 1.1797445077105533
+  },
+  "with_prewarping": {
+    "f_cross": 5001.972712470718,
+    "phase": 56.128560770127194,
+    "gain_db": 10.412006725198577,
+    "f_phase_cross": 18264.99295341357,
+    "peak_sensitivity": 1.4937924875308428,
+    "peak_complementary": 1.171605735202679
+  },
+  "pole_radius": {
+    "10 V": 0.9623224673305056,
+    "12 V": 0.9558013162953383,
+    "14 V": 0.9450952686424104
+  },
+  "load_step": {
+    "10 V": {
+      "deviation": 0.15575349586336262,
+      "rebound": 0.03365329894119373,
+      "settling_time": 0.000146,
+      "final_error": 0.009680978078876912,
+      "duty_range": [
+        0.3356227178188348,
+        0.70361606806178
+      ]
+    },
+    "12 V": {
+      "deviation": 0.14131928936616944,
+      "rebound": 0.029910826275656888,
+      "settling_time": 0.000135,
+      "final_error": 0.01096862136774579,
+      "duty_range": [
+        0.2504128175955087,
+        0.619239385377332
+      ]
+    },
+    "14 V": {
+      "deviation": 0.13277591057134952,
+      "rebound": 0.028219077351375077,
+      "settling_time": 0.0001255,
+      "final_error": 0.01195627105061714,
+      "duty_range": [
+        0.18952013306147067,
+        0.5589422628932998
+      ]
+    }
+  },
+  "load_step_limits": {
+    "deviation": 0.17468631190172304,
+    "settling_time": 0.00026974558104520197,
+    "band": 0.05,
+    "physical_floor": 0.03189555090909091
+  },
+  "ngspice_replay_max_difference": 0.0003173916599159554,
+  "alternatives": [
+    {
+      "f_zero": 900.0,
+      "zeta": 0.7,
+      "f_pole": 33000.0,
+      "worst_phase": 55.20913355435893,
+      "worst_gain_db": 8.806376258125134,
+      "deviation": 0.14131928936616944,
+      "settling_time": 0.000135
+    },
+    {
+      "f_zero": 1565,
+      "zeta": 0.7,
+      "f_pole": 33000.0,
+      "worst_phase": 43.139988333927676,
+      "worst_gain_db": 8.682248781064667,
+      "deviation": 0.13935537488807803,
+      "settling_time": 0.0002355
+    },
+    {
+      "f_zero": 1565,
+      "zeta": 0.3,
+      "f_pole": 33000.0,
+      "worst_phase": 57.41479162902469,
+      "worst_gain_db": 8.18067247276673,
+      "deviation": 0.13788793685848155,
+      "settling_time": 0.0003765
+    },
+    {
+      "f_zero": 900.0,
+      "zeta": 0.7,
+      "f_pole": 24114,
+      "worst_phase": 51.68089369402267,
+      "worst_gain_db": 9.057685002357898,
+      "deviation": 0.14714002554606953,
+      "settling_time": 0.000131
+    },
+    {
+      "f_zero": 900.0,
+      "zeta": 0.7,
+      "f_pole": 45000,
+      "worst_phase": 57.83427002268199,
+      "worst_gain_db": 8.519054587996946,
+      "deviation": 0.1365165224951168,
+      "settling_time": 0.0001375
+    }
+  ]
+}
