@@ -1,4 +1,4 @@
-# LQR with integral action and Kalman filter
+#Integral and kalman filter
 
 The design is implemented in `python/buck/state_feedback.py` and analyzed by
 `scripts/plot_state_feedback.py`. All results are calculated or simulated; none are hardware

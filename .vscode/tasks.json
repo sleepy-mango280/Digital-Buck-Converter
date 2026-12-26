@@ -5,8 +5,20 @@
       "label": "Test: all",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python -m pytest -q -n 3 --dist loadfile",
-      "group": { "kind": "test", "isDefault": true },
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      },
       "problemMatcher": []
+    },
+    {
+      "label": "Build and test: C controller",
+      "type": "shell",
+      "command": "${workspaceFolder}/tools/build_controller.sh",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
     },
     {
       "label": "Results: power stage",
@@ -33,6 +45,13 @@
       "label": "Results: state feedback",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_state_feedback.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: embedded controller",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_embedded_controller.py",
       "group": "build",
       "problemMatcher": []
     }

@@ -7,15 +7,28 @@
       "request": "launch",
       "program": "${file}",
       "cwd": "${workspaceFolder}",
-      "env": { "PYTHONPATH": "${workspaceFolder}/python" }
+      "env": {
+        "PYTHONPATH": "${workspaceFolder}/python"
+      }
     },
     {
       "name": "Python: tests in current file",
       "type": "debugpy",
       "request": "launch",
       "module": "pytest",
-      "args": ["-q", "${file}"],
+      "args": [
+        "-q",
+        "${file}"
+      ],
       "cwd": "${workspaceFolder}"
+    },
+    {
+      "name": "C: controller tests",
+      "type": "lldb",
+      "request": "launch",
+      "program": "${workspaceFolder}/build/controller-sanitized/test_controller",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "Build and test: C controller"
     }
   ]
 }

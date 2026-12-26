@@ -38,6 +38,27 @@
     "std_duty": {"value": 14e-3, "unit": "", "note": "assumed duty disturbance, tuning value"},
     "std_adc": {"value": 2e-3, "unit": "V", "note": "assumed output measurement noise"}
   },
+  "sensing": {
+    "adc_bits": {"value": 12, "unit": "", "note": "ADC resolution"},
+    "adc_vref": {"value": 3.3, "unit": "V", "note": "ADC reference"},
+    "vout_gain": {"value": 0.5, "unit": "", "note": "assumed output divider, 6.6 V full scale"},
+    "vin_gain": {"value": 0.15, "unit": "", "note": "assumed input divider, 22 V full scale"},
+    "il_gain": {"value": 0.25, "unit": "V/A", "note": "assumed current amplifier"},
+    "il_offset": {"value": 1.65, "unit": "V", "note": "amplifier output at zero current"}
+  },
+  "pwm": {
+    "pwm_ticks": {"value": 54400, "unit": "", "note": "STM32G4 HRTIM, 170 MHz x 32 at 100 kHz"}
+  },
+  "protection": {
+    "soft_start_time": {"value": 5e-3, "unit": "s", "note": "reference ramp from 0 V"},
+    "vout_over": {"value": 5.5, "unit": "V", "note": "output overvoltage"},
+    "vout_sag": {"value": 0.5, "unit": "V", "note": "largest output shortfall below the reference"},
+    "vin_start": {"value": 9.5, "unit": "V", "note": "lowest input for starting"},
+    "vin_under": {"value": 9.0, "unit": "V", "note": "input undervoltage"},
+    "vin_over": {"value": 15.0, "unit": "V", "note": "input overvoltage"},
+    "il_limit": {"value": 3.5, "unit": "A", "note": "sampled inductor current, either direction"},
+    "fault_samples": {"value": 3, "unit": "", "note": "consecutive samples for a voltage fault"}
+  },
   "targets": {
     "f_cross": {"value": 5e3, "unit": "Hz", "note": "loop crossover"},
     "pm_min": {"value": 50.0, "unit": "deg", "note": "phase margin"},
