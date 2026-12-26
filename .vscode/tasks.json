@@ -28,6 +28,13 @@
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_compensator.py",
       "group": "build",
       "problemMatcher": []
+    },
+    {
+      "label": "Results: state feedback",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_state_feedback.py",
+      "group": "build",
+      "problemMatcher": []
     }
   ]
 }

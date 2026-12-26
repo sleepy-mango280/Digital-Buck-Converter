@@ -1,0 +1,203 @@
+{
+  "source": "calculated and simulated; no hardware measurement",
+  "feedback_gain": [
+    0.5918551884444901,
+    3.337843716333882,
+    1.3410245305963475,
+    0.39631856742000215
+  ],
+  "estimator_gain": [
+    1.780832703435541,
+    0.4114360253833097,
+    -12.548305708174244
+  ],
+  "regulator_poles": [
+    1.4535594949904862e-13,
+    0.0038696714456641582,
+    0.8212055812317347,
+    0.8212055812317347
+  ],
+  "estimator_poles": [
+    0.9907957524461447,
+    0.39681093892514463,
+    0.39681093892514463
+  ],
+  "singular_values": {
+    "controllability": [
+      4.2648237696037645,
+      0.9999999999999999,
+      0.331281868185702,
+      0.023642052601280165
+    ],
+    "observability_load": [
+      1.6911387781010232,
+      0.3742307951195009,
+      0.0009722073868670343
+    ],
+    "observability_load_and_supply": [
+      1.927065925998123,
+      0.5279129584854733,
+      0.087890984293667,
+      2.801549583609055e-17
+    ]
+  },
+  "current_estimate": {
+    "10 V": {
+      "error_before": 20.238703696964514,
+      "error_after": 20.528931260320597,
+      "largest_transient_change": 0.29022756335608335
+    },
+    "12 V": {
+      "error_before": 0.06958946460928928,
+      "error_after": 0.16604586831231338,
+      "largest_transient_change": 0.15402065048011104
+    },
+    "14 V": {
+      "error_before": -14.339866821436656,
+      "error_after": -14.386921966603047,
+      "largest_transient_change": 0.2616254102331226
+    }
+  },
+  "current_error_per_percent_supply_error": 0.9981132880110031,
+  "comparison": {
+    "Compensator": {
+      "margins": {
+        "10 V": {
+          "f_cross": 4324.085007529308,
+          "phase": 56.33989960556437,
+          "gain_db": 12.140361374847148,
+          "f_phase_cross": 17527.412652796953,
+          "peak_sensitivity": 1.4043076126806138,
+          "peak_complementary": 1.180715081488135
+        },
+        "12 V": {
+          "f_cross": 5036.463967619925,
+          "phase": 56.09632631331557,
+          "gain_db": 10.34854563270022,
+          "f_phase_cross": 18228.442423192468,
+          "peak_sensitivity": 1.4997340338044662,
+          "peak_complementary": 1.1695733317552928
+        },
+        "14 V": {
+          "f_cross": 5793.18097993976,
+          "phase": 55.20913355435893,
+          "gain_db": 8.806376258125134,
+          "f_phase_cross": 18684.368761424248,
+          "peak_sensitivity": 1.6265099099470075,
+          "peak_complementary": 1.1617027406371159
+        }
+      },
+      "component_corners": {
+        "phase": 41.22769179262579,
+        "gain_db": 5.300179340233723
+      },
+      "duty_noise": 0.0072859649655179605,
+      "load_step": {
+        "10 V": {
+          "deviation": 0.15575349586336262,
+          "rebound": 0.03365329894119373,
+          "settling_time": 0.000146,
+          "settling_time_5mv": 0.000771,
+          "absolute_error_area": 2.6220390914407733e-05,
+          "final_error": 0.007493348346825357
+        },
+        "12 V": {
+          "deviation": 0.14131928936616944,
+          "rebound": 0.029910826275656888,
+          "settling_time": 0.000135,
+          "settling_time_5mv": 0.0007475,
+          "absolute_error_area": 2.2144440579900132e-05,
+          "final_error": 0.009215460358151795
+        },
+        "14 V": {
+          "deviation": 0.13277591057134952,
+          "rebound": 0.028219077351375077,
+          "settling_time": 0.0001255,
+          "settling_time_5mv": 0.0007295,
+          "absolute_error_area": 1.9211362345712516e-05,
+          "final_error": 0.010534655945294347
+        }
+      },
+      "supply_step": {
+        "12 V to 14 V": {
+          "deviation": 0.20045322744450278,
+          "settling_time": 0.000612
+        },
+        "12 V to 10 V": {
+          "deviation": 0.25530486034204003,
+          "settling_time": 0.0006195
+        }
+      }
+    },
+    "LQR with Kalman filter": {
+      "margins": {
+        "10 V": {
+          "f_cross": 4422.796164830019,
+          "phase": 52.64850736764669,
+          "gain_db": 11.825411396444503,
+          "f_phase_cross": 16832.72996591461,
+          "peak_sensitivity": 1.429861576961543,
+          "peak_complementary": 1.2383339320222133
+        },
+        "12 V": {
+          "f_cross": 5117.252281733096,
+          "phase": 52.71765859593026,
+          "gain_db": 10.07119494742115,
+          "f_phase_cross": 17497.276685848854,
+          "peak_sensitivity": 1.5292024875347356,
+          "peak_complementary": 1.2242900894529567
+        },
+        "14 V": {
+          "f_cross": 5857.4146817549845,
+          "phase": 52.12967364741935,
+          "gain_db": 8.557297824487925,
+          "f_phase_cross": 17932.907421952532,
+          "peak_sensitivity": 1.6632012016268318,
+          "peak_complementary": 1.2147659222303941
+        }
+      },
+      "component_corners": {
+        "phase": 38.74366079170292,
+        "gain_db": 4.989183498438394
+      },
+      "duty_noise": 0.006713574495336237,
+      "load_step": {
+        "10 V": {
+          "deviation": 0.1548623115930594,
+          "rebound": 0.010155726679465182,
+          "settling_time": 0.000141,
+          "settling_time_5mv": 0.0001985,
+          "absolute_error_area": 1.961625314447925e-05,
+          "final_error": 0.007546475051596779
+        },
+        "12 V": {
+          "deviation": 0.14144836821746676,
+          "rebound": 0.009128223880387587,
+          "settling_time": 0.000129,
+          "settling_time_5mv": 0.0002125,
+          "absolute_error_area": 1.6494483924837114e-05,
+          "final_error": 0.00922702700787248
+        },
+        "14 V": {
+          "deviation": 0.1333103038237855,
+          "rebound": 0.010475497679508727,
+          "settling_time": 0.000119,
+          "settling_time_5mv": 0.0002325,
+          "absolute_error_area": 1.4411559180151521e-05,
+          "final_error": 0.01050635109447029
+        }
+      },
+      "supply_step": {
+        "12 V to 14 V": {
+          "deviation": 0.19400163645372093,
+          "settling_time": 0.001811
+        },
+        "12 V to 10 V": {
+          "deviation": 0.24840512758671895,
+          "settling_time": 0.001839
+        }
+      }
+    }
+  },
+  "ngspice_replay_max_difference": 0.00047516562845828503
+}

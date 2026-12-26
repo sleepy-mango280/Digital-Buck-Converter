@@ -10,13 +10,17 @@ def controller(p, b, a, duty0):
     return DifferenceEquation(b, a, p.vout_ref, duty0, p.duty_min, p.duty_max)
 
 
-def load_step(p, b, a, vin, position=0.05, i_before=None, i_after=None,
-              settle_periods=60, periods=100):
+def load_step(p, b, a, vin, *args, **kwargs):
+    return load_step_with(p, lambda op: controller(p, b, a, op.duty), vin, *args, **kwargs)
+
+
+def load_step_with(p, make_law, vin, position=0.05, i_before=None, i_after=None,
+                   settle_periods=60, periods=100):
     i_before = p.i_low if i_before is None else i_before
     i_after = p.i_high if i_after is None else i_after
     op = operating_point(p, vin, i_before)
     t_step = (settle_periods + position) / p.fsw
-    wave = simulate(p, controller(p, b, a, op.duty), settle_periods + periods,
+    wave = simulate(p, make_law(op), settle_periods + periods,
                     [op.i_valley, op.vout], op.duty, [(0.0, vin)],
                     [(0.0, i_before), (t_step, i_after)])
     t = np.arange(-100, (periods - 2) * 20) / (20 * p.fsw)
