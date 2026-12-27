@@ -12,6 +12,7 @@ from .power_stage import operating_point
 from .switching import simulate
 
 FRACTION_BITS = 30
+RATIO_BITS = 20
 SUFFIX = {"darwin": ".dylib", "win32": ".dll"}.get(sys.platform, ".so")
 LIBRARY = params.ROOT / "build" / "controller" / f"libbuck_host{SUFFIX}"
 
@@ -59,15 +60,17 @@ def constants(p):
     b_q, f_q = quantize(b, a, FRACTION_BITS)
     reference = int(counts(p, p.vout_ref, p.vout_gain))
     ramp = reference * 2**16 / (p.soft_start_time * p.fsw)
+    nominal = int(counts(p, p.vin_nom, p.vin_gain))
+    prebias = p.vin_gain / p.vout_gain / nominal
     vout = lambda v: int(counts(p, v, p.vout_gain))
     vin = lambda v: int(counts(p, v, p.vin_gain))
     current = lambda i: int(counts(p, i, p.il_gain, p.il_offset))
     integers = dict(
-        FRACTION_BITS=FRACTION_BITS,
+        FRACTION_BITS=FRACTION_BITS, RATIO_BITS=RATIO_BITS,
         B0_Q=b_q[0], B1_Q=b_q[1], B2_Q=b_q[2], F1_Q=f_q[0], F2_Q=f_q[1],
-        DUTY_MIN_Q=round(p.duty_min * 2**FRACTION_BITS),
-        DUTY_MAX_Q=round(p.duty_max * 2**FRACTION_BITS),
-        PREBIAS_GAIN_Q=round(p.vin_gain / p.vout_gain * 2**FRACTION_BITS),
+        COMMAND_MIN_Q=round(p.duty_min / nominal * 2**FRACTION_BITS),
+        COMMAND_MAX_Q=round(p.duty_max / nominal * 2**FRACTION_BITS),
+        PREBIAS_Q=round(prebias * 2**FRACTION_BITS), VIN_NOMINAL=nominal,
         PWM_TICKS=p.pwm_ticks, VOUT_REFERENCE=reference, REFERENCE_STEP_Q16=round(ramp),
         VOUT_OVER=vout(p.vout_over), VOUT_SAG=vout(p.vout_sag),
         VIN_START=vin(p.vin_start), VIN_UNDER=vin(p.vin_under), VIN_OVER=vin(p.vin_over),
@@ -75,12 +78,28 @@ def constants(p):
         FAULT_SAMPLES=p.fault_samples)
     f2 = round(-a[2] * 2**24) / 2**24
     floats = dict(B0_F=b[0], B1_F=b[1], B2_F=b[2], F1_F=1 - f2, F2_F=f2,
-                  DUTY_MIN_F=p.duty_min, DUTY_MAX_F=p.duty_max)
+                  DUTY_MIN_F=p.duty_min, DUTY_MAX_F=p.duty_max, PREBIAS_F=prebias,
+                  COMMAND_MIN_F=p.duty_min / nominal, COMMAND_MAX_F=p.duty_max / nominal)
     return integers, floats
+
+
+def hardware_constants(p):
+    lead = (p.adc_latency_cycles + 2 * p.adc_sample_cycles + p.adc_convert_cycles) / p.adc_clock
+    dead_time_step = 1 / (8 * p.sys_clock)
+    micro = lambda gain: round(volts_per_count(p, gain) * 1e6)
+    return dict(
+        SYS_CLOCK=round(p.sys_clock), UART_BAUD=p.uart_baud, SWITCHING_FREQUENCY=round(p.fsw),
+        SAMPLE_COMPARE=round(p.pwm_ticks * (1 - lead * p.fsw)),
+        DEAD_TIME_STEPS=round(p.t_dead / dead_time_step),
+        IL_TRIP_DAC=int(counts(p, p.il_trip, p.il_gain, p.il_offset)),
+        VOUT_TRIP_DAC=int(counts(p, p.vout_trip, p.vout_gain)),
+        VOUT_MICROVOLTS=micro(p.vout_gain), VIN_MICROVOLTS=micro(p.vin_gain),
+        IL_MICROAMPS=micro(p.il_gain))
 
 
 def header(p):
     integers, floats = constants(p)
+    integers |= hardware_constants(p)
     lines = ["#ifndef BUCK_CONFIG_H", "#define BUCK_CONFIG_H", ""]
     lines += [f"#define BUCK_{k} ({int(v)})" for k, v in integers.items()]
     lines += [f"#define BUCK_{k} ({float(v):.9e}f)" for k, v in floats.items()]
@@ -150,9 +169,9 @@ def quantized_margins(p, fraction_bits, vin, freq):
     b, a = count_coefficients(p)
     b_q, f_q = quantize(b, a, fraction_bits)
     scale = 2.0**fraction_bits
-    b_q = b_q / scale / volts_per_count(p, p.vout_gain)
+    b_q = co.feedforward(p, b_q / scale / volts_per_count(p, p.vout_gain), vin)
     a_q = np.array([1.0, *(-f_q / scale)])
-    exact = co.design(p).discretize(1 / p.fsw)[0].sum()
+    exact = co.feedforward(p, co.design(p).discretize(1 / p.fsw)[0], vin).sum()
     return co.margins(freq, co.digital_loop(p, vin, p.iout_max, b_q, a_q, freq)), \
         b_q.sum() / exact - 1
 
@@ -162,4 +181,4 @@ def accumulator_bounds(p):
     b_q, f_q = quantize(b, a, FRACTION_BITS)
     error = 2**p.adc_bits - 1
     return dict(drive=int(np.abs(b_q).sum()) * error,
-                history=int(f_q.sum()) * round(p.duty_max * 2**FRACTION_BITS))
+                history=int(f_q.sum()) * round(p.duty_max * p.vin_over / p.vin_nom * 2**FRACTION_BITS))

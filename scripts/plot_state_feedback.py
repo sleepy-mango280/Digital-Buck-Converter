@@ -21,6 +21,7 @@ C = plotting.SERIES
 POSITIONS = (0.05, 0.3, 0.55, 0.8)
 SETTLE, PERIODS = 60, 400
 TIGHT_BAND = 5e-3
+COMPARED_POLE = 33e3
 
 
 def run(p, make_law, vin, position=0.05, loads=None):
@@ -129,7 +130,7 @@ def main():
     plotting.use_style()
     f = co.frequency_grid(p, 6000)
     z = np.exp(2j * np.pi * f / p.fsw)
-    b, a = co.design(p).discretize(1 / p.fsw)
+    b, a = co.design(p, p.f_cross, f_pole=COMPARED_POLE).discretize(1 / p.fsw)
     law = sf.design(p)
     make = {"Compensator": lambda op: closed_loop.controller(p, b, a, op.duty),
             "LQR with Kalman filter": lambda op: sf.Controller(p, law, op.duty)}

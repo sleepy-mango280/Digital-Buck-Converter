@@ -19,7 +19,7 @@ build() {
     && cmake --build "$1" >> "$WORK/$3.log" 2>&1 \
     && ctest --test-dir "$1" --output-on-failure >> "$WORK/$3.log" 2>&1 \
     || { cat "$WORK/$3.log"; return 1; }
-  tail -4 "$WORK/$3.log"
+  tail -5 "$WORK/$3.log"
 }
 
 build "$ROOT/build/controller" RelWithDebInfo OFF & first=$!

@@ -1,0 +1,41 @@
+{
+  "source": "compiled firmware, analyzed and emulated; no hardware measurement",
+  "bytes": {
+    "text": 5212,
+    "data": 4,
+    "bss": 2104
+  },
+  "timing": {
+    "compensator_cycles": {
+      "fixed": 123,
+      "float": 129
+    },
+    "handler_cycles": 790,
+    "interrupt_overhead_cycles": 47,
+    "total_cycles": 837,
+    "total_time": 4.923529411764706e-06,
+    "data_ready": 2.941176470588235e-07,
+    "finished": 5.2176470588235295e-06,
+    "share_of_period": 0.4923529411764706
+  },
+  "emulated": {
+    "startup": {
+      "periods": 700,
+      "differing_periods": 0,
+      "vout_final": 4.999194991625293,
+      "longest_handler_cycles": 715
+    },
+    "load step": {
+      "periods": 500,
+      "differing_periods": 0,
+      "vout_final": 5.002258023092723,
+      "longest_handler_cycles": 724
+    },
+    "output short": {
+      "periods": 460,
+      "differing_periods": 0,
+      "vout_final": 1.5153949120749828e-16,
+      "longest_handler_cycles": 724
+    }
+  }
+}

@@ -71,7 +71,8 @@ def plot_poles(p, b, a):
     ax.plot(np.cos(angle), np.sin(angle), color=plotting.MUTED, lw=1)
     radii = {}
     for color, vin in zip(C, (p.vin_min, p.vin_nom, p.vin_max)):
-        poles = co.closed_loop_poles(co.sampled_plant(p, vin, p.iout_max), b, a)
+        poles = co.closed_loop_poles(co.sampled_plant(p, vin, p.iout_max),
+                                      co.feedforward(p, b, vin), a)
         ax.plot(poles.real, poles.imag, "x", color=color, ms=8, mew=2, label=f"{vin:g} V input")
         radii[f"{vin:g} V"] = float(np.max(np.abs(poles)))
     ax.set(aspect="equal", title="Closed-loop poles in the z-plane", xlabel="Real",
@@ -104,6 +105,7 @@ def plot_load_step(p, b, a, limits):
 
 
 def worst_load_step(p, b, a, vin):
+    b = co.feedforward(p, b, vin)
     runs = [closed_loop.load_step(p, b, a, vin, q, *pair)[-1] for q in POSITIONS
             for pair in ((p.i_low, p.i_high), (p.i_high, p.i_low))]
     return dict(deviation=max(r["deviation"] for r in runs),
@@ -116,14 +118,18 @@ def worst_load_step(p, b, a, vin):
 
 def alternatives(p, f):
     rows = []
-    for f_zero, zeta, f_pole in ((p.f_zero, p.zeta_zero, p.f_pole), (1565, 0.7, p.f_pole),
-                                 (1565, 0.3, p.f_pole), (p.f_zero, p.zeta_zero, 24114),
-                                 (p.f_zero, p.zeta_zero, 45000)):
-        b, a = co.design(p, None, f_zero, zeta, f_pole).discretize(1 / p.fsw)
-        ms = [co.margins(f, co.digital_loop(p, v, p.iout_max, b, a, f))
+    for f_cross, f_zero, zeta, f_pole in (
+            (p.f_cross_design, p.f_zero, p.zeta_zero, p.f_pole),
+            (p.f_cross_design, 1565, 0.7, p.f_pole), (p.f_cross_design, 1565, 0.3, p.f_pole),
+            (p.f_cross_design, p.f_zero, p.zeta_zero, 24114),
+            (p.f_cross_design, p.f_zero, p.zeta_zero, 33000),
+            (p.f_cross, p.f_zero, p.zeta_zero, p.f_pole),
+            (p.f_cross, p.f_zero, p.zeta_zero, 33000)):
+        b, a = co.design(p, f_cross, f_zero, zeta, f_pole).discretize(1 / p.fsw)
+        ms = [co.margins(f, co.digital_loop(p, v, p.iout_max, co.feedforward(p, b, v), a, f))
               for v in (p.vin_min, p.vin_nom, p.vin_max)]
         step = worst_load_step(p, b, a, p.vin_nom)
-        rows.append(dict(f_zero=f_zero, zeta=zeta, f_pole=f_pole,
+        rows.append(dict(f_cross=f_cross, f_zero=f_zero, zeta=zeta, f_pole=f_pole,
                          worst_phase=min(m.phase for m in ms),
                          worst_gain_db=min(m.gain_db for m in ms),
                          deviation=step["deviation"], settling_time=step["settling_time"]))
@@ -138,8 +144,9 @@ def main():
     b, a = comp.discretize(t_sw)
     f = co.frequency_grid(p, 6000)
     vins = (p.vin_min, p.vin_nom, p.vin_max)
-    loops = {v: co.digital_loop(p, v, p.iout_max, b, a, f) for v in vins}
-    warped = co.digital_loop(p, p.vin_nom, p.iout_max, *comp.discretize(t_sw, p.f_cross), f)
+    loops = {v: co.digital_loop(p, v, p.iout_max, co.feedforward(p, b, v), a, f) for v in vins}
+    warped = co.digital_loop(p, p.vin_nom, p.iout_max, *comp.discretize(t_sw, p.f_cross_design),
+                             f)
     limits = ps.load_step_limits(p)
     plot_loop(p, f, loops, b, a)
     summary = dict(

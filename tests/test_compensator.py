@@ -25,20 +25,21 @@ def test_tustin_against_control_library(prewarp):
 @pytest.mark.parametrize("vin", VINS)
 @pytest.mark.parametrize("iload", [0.5, P.iout_max])
 def test_margin_targets(vin, iload):
-    m = co.margins(F, co.digital_loop(P, vin, iload, B, A, F))
+    m = co.margins(F, co.digital_loop(P, vin, iload, co.feedforward(P, B, vin), A, F))
     assert m.phase >= P.pm_min
     assert m.gain_db >= P.gm_min
-def test_crossover_is_on_target():
+def test_crossover_is_on_design_value():
     m = co.margins(F, co.digital_loop(P, P.vin_nom, P.iout_max, B, A, F))
-    assert m.f_cross == pytest.approx(P.f_cross, rel=0.02)
+    assert m.f_cross == pytest.approx(P.f_cross_design, rel=0.02)
 
 @pytest.mark.parametrize("vin", VINS)
 def test_poles_and_gain_margin_agree(vin):
     plant = co.sampled_plant(P, vin, P.iout_max)
-    m = co.margins(F, co.digital_loop(P, vin, P.iout_max, B, A, F))
+    b = co.feedforward(P, B, vin)
+    m = co.margins(F, co.digital_loop(P, vin, P.iout_max, b, A, F))
     limit = 10 ** (m.gain_db / 20)
     def radius(gain):
-        return np.max(np.abs(co.closed_loop_poles(plant, gain * B, A)))
+        return np.max(np.abs(co.closed_loop_poles(plant, gain * b, A)))
     assert radius(1) < 1
     assert radius(0.999 * limit) < 1 < radius(1.001 * limit)
 
@@ -72,7 +73,7 @@ def test_closed_loop_duty_replayed_in_ngspice():
 @pytest.mark.parametrize("loads", [(P.i_low, P.i_high), (P.i_high, P.i_low)])
 def test_load_step_limits(vin, position, loads):
     limits = ps.load_step_limits(P)
-    metrics = closed_loop.load_step(P, B, A, vin, position, *loads)[-1]
+    metrics = closed_loop.load_step(P, co.feedforward(P, B, vin), A, vin, position, *loads)[-1]
     assert metrics["deviation"] < limits.deviation
     assert metrics["settling_time"] < limits.settling_time
     assert abs(metrics["final_error"]) < P.sse_max * P.vout_ref

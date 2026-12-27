@@ -22,24 +22,26 @@ POSITIONS = (0.05, 0.3, 0.55, 0.8)
 
 
 class ReferenceController:
-    def __init__(self, clamp_history):
-        self.clamp_history = clamp_history
+    def __init__(self, clamp_history, feedforward=True):
+        self.clamp_history, self.feedforward = clamp_history, feedforward
         self.b, self.a = embedded.count_coefficients(P)
         self.target = int(embedded.counts(P, P.vout_ref, P.vout_gain))
+        self.nominal = int(embedded.counts(P, P.vin_nom, P.vin_gain))
         self.ramp = self.target / (P.soft_start_time * P.fsw)
         self.u, self.e, self.reference = None, [0, 0], 0
 
     def step(self, vout, vin, il, enable, trip):
+        ratio = self.nominal / vin if self.feedforward else 1.0
         if self.u is None:
-            start = vout * P.vin_gain / P.vout_gain / vin
-            self.u = [min(max(start, P.duty_min), P.duty_max)] * 2
+            start = vout * P.vin_gain / P.vout_gain / vin / ratio
+            self.u = [min(max(start, P.duty_min / ratio), P.duty_max / ratio)] * 2
             self.reference = vout
         self.reference = min(self.target, self.reference + self.ramp)
         error = round(self.reference) - vout
         u = self.b @ np.array([error, *self.e]) - self.a[1:] @ np.array(self.u)
-        duty = min(max(u, P.duty_min), P.duty_max)
+        duty = min(max(u * ratio, P.duty_min), P.duty_max)
         self.e = [error, self.e[0]]
-        self.u = [duty if self.clamp_history else u, self.u[0]]
+        self.u = [duty / ratio if self.clamp_history else u, self.u[0]]
         return round(duty * P.pwm_ticks), True, sl.State.RUN, sl.Fault.NONE
 
 
@@ -160,19 +162,34 @@ def plot_faults():
     short.set(title="Output short at 14 V", xlabel="Time after short (µs)",
               ylabel="Inductor current (A)", xlim=(-30, 150))
     code = int(embedded.counts(P, P.vout_ref, P.vout_gain)) - 10
-    result = sl.run(P, sl.steady(P, [P.vin_nom], [(0.0, RATED)], 3000,
-                                 sensor=sl.StuckReading(sl.SETTLE, code)))
-    frozen.plot((result["time"] - zero) * 1e3, result["vout"], color=C[0], lw=1.2,
-                label="Actual output")
-    frozen.axhline(P.vout_over, color=plotting.MUTED, ls=":", lw=1.5, label="Overvoltage limit")
-    frozen.set(xlim=(-1, 30), title="Sensor frozen 16 mV below the reference",
+    outcome = {}
+    for color, comparator, name in ((C[1], False, "Software checks only"),
+                                    (C[0], True, "With overvoltage comparator")):
+        result = sl.run(P, sl.steady(P, [P.vin_nom], [(0.0, RATED)], 4000, comparator=comparator,
+                                     sensor=sl.StuckReading(sl.SETTLE, code)))
+        frozen.plot((result["time"] - zero) * 1e3, result["vout"], color=color, lw=1.2,
+                    label=name)
+        sample, fault = sl.first_fault(result)
+        outcome[name] = dict(vout_max=result["vout"].max(), fault=fault.name,
+                             delay=(sample - sl.SETTLE) / P.fsw)
+    frozen.axhline(P.vout_trip, color=plotting.MUTED, ls=":", lw=1.5, label="Comparator threshold")
+    frozen.set(xlim=(-1, 35), title="Sensor frozen 16 mV below the reference",
                xlabel="Time after freezing (ms)", ylabel="Output voltage (V)")
     short.legend()
-    frozen.legend(loc="lower left")
+    frozen.legend(loc="center", bbox_to_anchor=(0.6, 0.25))
     plotting.save(fig, OUT / "software_loop_faults.png")
-    sample, fault = sl.first_fault(result)
-    return dict(vout_max=result["vout"].max(), fault=fault.name,
-                delay=(sample - sl.SETTLE) / P.fsw)
+    return outcome
+
+
+def without_feedforward():
+    codes = []
+    for vins in ((P.vin_min, P.vin_max), (P.vin_max, P.vin_min)):
+        for iload in (0.0, P.i_low, P.iout_max):
+            result = sl.run(P, sl.steady(P, vins, [(iload, 0.0)], 100),
+                            controller=ReferenceController(True, feedforward=False))
+            codes.append(result["code"][sl.SETTLE:])
+    volts = np.concatenate(codes) * embedded.volts_per_count(P, P.vout_gain)
+    return dict(highest_sample=volts.max(), lowest_sample=volts.min())
 
 
 def noise_metrics():
@@ -209,7 +226,9 @@ def main():
         summary = dict(
             source="C controller with a simulated converter; no hardware measurement",
             steps=step_table(pool), faults=dict(pool.map(fault_metrics, faults.items())),
-            noise=noise_metrics(), startup=plot_regulation(), frozen_sensor=plot_faults(),
+            noise=noise_metrics(),
+            input_step_without_feedforward=without_feedforward(),
+            startup=plot_regulation(), frozen_sensor=plot_faults(),
             ngspice_max_difference=dict(checks))
     text = json.dumps(summary, indent=2, default=lambda x: x.item())
     (OUT / "software_loop.json").write_text(text + "\n")

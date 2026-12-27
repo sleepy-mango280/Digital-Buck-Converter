@@ -24,9 +24,10 @@
     "t_edge": {"value": 100e-9, "unit": "s", "note": "assumed load slew time"}
   },
   "voltage_loop": {
+    "f_cross_design": {"value": 4500.0, "unit": "Hz", "note": "chosen crossover, below the target for margin over tolerances"},
     "f_zero": {"value": 900.0, "unit": "Hz", "note": "compensator zero pair"},
     "zeta_zero": {"value": 0.7, "unit": "", "note": "damping of the zero pair"},
-    "f_pole": {"value": 33e3, "unit": "Hz", "note": "compensator high-frequency pole"},
+    "f_pole": {"value": 45e3, "unit": "Hz", "note": "compensator high-frequency pole"},
     "duty_min": {"value": 0.05, "unit": "", "note": "lower duty clamp"},
     "duty_max": {"value": 0.9, "unit": "", "note": "upper duty clamp"}
   },
@@ -58,8 +59,32 @@
     "vin_over": {"value": 15.0, "unit": "V", "note": "input overvoltage"},
     "il_limit": {"value": 3.5, "unit": "A", "note": "sampled inductor current, either direction"},
     "il_trip": {"value": 4.5, "unit": "A", "note": "assumed hardware comparator threshold"},
+    "vout_trip": {"value": 5.8, "unit": "V", "note": "assumed second comparator, own divider of equal gain"},
     "trip_delay": {"value": 200e-9, "unit": "s", "note": "assumed comparator and gate delay"},
     "fault_samples": {"value": 3, "unit": "", "note": "consecutive samples for a voltage fault"}
+  },
+  "firmware": {
+    "sys_clock": {"value": 170e6, "unit": "Hz", "note": "STM32G474 core and timer clock"},
+    "adc_clock": {"value": 42.5e6, "unit": "Hz", "note": "core clock divided by 4"},
+    "adc_sample_cycles": {"value": 6.5, "unit": "", "note": "sampling time in ADC cycles"},
+    "adc_convert_cycles": {"value": 12.5, "unit": "", "note": "12-bit conversion time in ADC cycles"},
+    "adc_latency_cycles": {"value": 3.0, "unit": "", "note": "assumed trigger latency, to be measured"},
+    "uart_baud": {"value": 115200, "unit": "Bd", "note": "telemetry"}
+  },
+  "identification": {
+    "prbs_amplitude": {"value": 0.005, "unit": "", "note": "duty test signal, plus and minus"},
+    "prbs_hold": {"value": 4, "unit": "", "note": "periods per test-signal bit"},
+    "prbs_bits": {"value": 10, "unit": "", "note": "shift-register length"},
+    "id_settle": {"value": 1000, "unit": "", "note": "periods discarded while transients decay"},
+    "std_il_adc": {"value": 10e-3, "unit": "A", "note": "assumed current measurement noise"}
+  },
+  "tolerances": {
+    "tol_l_out": {"value": 0.2, "unit": "", "note": "assumed, inductor with bias and part spread"},
+    "tol_c_out": {"value": 0.2, "unit": "", "note": "assumed, output capacitor"},
+    "tol_r_esr": {"value": 0.5, "unit": "", "note": "assumed, spread and temperature"},
+    "tol_r_dcr": {"value": 0.3, "unit": "", "note": "assumed, spread and temperature"},
+    "tol_r_on": {"value": 0.3, "unit": "", "note": "assumed, spread and temperature"},
+    "load_min": {"value": 0.5, "unit": "A", "note": "lightest load in the margin study"}
   },
   "targets": {
     "f_cross": {"value": 5e3, "unit": "Hz", "note": "loop crossover"},

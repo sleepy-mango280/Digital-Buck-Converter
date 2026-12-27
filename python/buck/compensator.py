@@ -55,7 +55,7 @@ def averaged_loop(p, vin, iload, comp, freq, delay=1.5):
             * np.exp(-s * delay / p.fsw))
 
 def design(p, f_cross=None, f_zero=None, zeta=None, f_pole=None):
-    f_cross, f_zero = f_cross or p.f_cross, f_zero or p.f_zero
+    f_cross, f_zero = f_cross or p.f_cross_design, f_zero or p.f_zero
     zeta, f_pole = zeta or p.zeta_zero, f_pole or p.f_pole
     unit = Compensator(1.0, f_zero, zeta, f_pole)
     level = abs(averaged_loop(p, p.vin_nom, p.iout_max, unit, np.array([f_cross]))[0])
@@ -100,6 +100,9 @@ def closed_loop_poles(plant, b, a):
     den = np.poly(plant.phi)
     num = np.poly(plant.phi - np.outer(plant.gamma, plant.c)) - den
     return np.roots(np.polyadd(np.polymul(np.append(den, 0), a), np.polymul(num, b)))
+
+def feedforward(p, b, vin):
+    return b * p.vin_nom / vin
 
 def digital_loop(p, vin, iload, b, a, freq):
     z = np.exp(2j * np.pi * freq / p.fsw)

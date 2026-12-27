@@ -25,38 +25,54 @@ which is slightly pessimistic for $D < 0.5$. All final margins use the exact mod
 $$C(s) = K\,\frac{1 + 2\zeta s/\omega_z + s^2/\omega_z^2}{s\,(1+s/\omega_p)}$$
 
 The integrator removes static error, the zero pair supplies phase lead, and the pole limits
-high-frequency gain. Phase budget at 5 kHz:
+high-frequency gain. Phase budget at the chosen crossover of 4.5 kHz:
 
 | Contribution | Phase |
 |---|---|
-| Plant | −164.8° |
-| Delay, $1.5\,T$ | −27.0° |
+| Plant | −165.5° |
+| Delay, $1.5\,T$ | −24.3° |
 | Integrator | −90.0° |
-| Zero pair, 900 Hz, $\zeta = 0.7$ | +165.4° |
-| Pole, 33 kHz | −8.6° |
-| **Total** | **−125.0°**, a margin of 55° |
+| Zero pair, 900 Hz, $\zeta = 0.7$ | +163.7° |
+| Pole, 45 kHz | −5.7° |
+| **Total** | **−121.8°**, a margin of 58° |
 
-The gain $K = 775$ follows from $|L(j\omega_c)| = 1$.
+The gain $K = 678$ follows from $|L(j\omega_c)| = 1$.
 
-## Choosing the zeros and the pole
+## Supply feedforward
 
-Worst phase and gain margin over 10, 12, and 14 V, and worst 1 A load step at 12 V:
+Loop gain is proportional to $V_{in}$, and a supply change otherwise reaches the output before the
+integrator can react. The input voltage is already sampled for protection, so the applied duty is
 
-| Zeros | $\zeta$ | Pole | Phase margin | Gain margin | Deviation | Settling |
-|---|---|---|---|---|---|---|
-| **900 Hz** | **0.7** | **33 kHz** | **55.2°** | **8.8 dB** | **141 mV** | **135 µs** |
-| 1565 Hz | 0.7 | 33 kHz | 43.1° | 8.7 dB | 139 mV | 236 µs |
-| 1565 Hz | 0.3 | 33 kHz | 57.4° | 8.2 dB | 138 mV | 377 µs |
-| 900 Hz | 0.7 | 24 kHz | 51.7° | 9.1 dB | 147 mV | 131 µs |
-| 900 Hz | 0.7 | 45 kHz | 57.8° | 8.5 dB | 137 mV | 138 µs |
+$$d[k] = u[k]\,\frac{12\ \text{V}}{V_{in}[k]},$$
 
+where $u$ is the output of the difference equation, the duty at 12 V. This cancels $V_{in}$ in the loop
+gain. The duty limits act on $d$, and the history stores $u$. The correction still arrives one period
+late, like the rest of the control action.
+
+## Choosing the crossover, zeros, and pole
+
+Worst phase and gain margin over 10, 12, and 14 V, and worst 1 A load step at 12 V, all with feedforward:
+
+| Crossover | Zeros | $\zeta$ | Pole | Phase margin | Gain margin | Deviation | Settling |
+|---|---|---|---|---|---|---|---|
+| **4.5 kHz** | **900 Hz** | **0.7** | **45 kHz** | **58.0°** | **11.0 dB** | **147 mV** | **147 µs** |
+| 4.5 kHz | 1565 Hz | 0.7 | 45 kHz | 45.4° | 10.9 dB | 142 mV | 267 µs |
+| 4.5 kHz | 1565 Hz | 0.3 | 45 kHz | 60.9° | 10.1 dB | 140 mV | 390 µs |
+| 4.5 kHz | 900 Hz | 0.7 | 24 kHz | 53.1° | 11.5 dB | 156 mV | 142 µs |
+| 4.5 kHz | 900 Hz | 0.7 | 33 kHz | 55.9° | 11.3 dB | 151 mV | 145 µs |
+| 5 kHz | 900 Hz | 0.7 | 45 kHz | 57.0° | 9.9 dB | 137 mV | 138 µs |
+| 5 kHz | 900 Hz | 0.7 | 33 kHz | 54.7° | 10.1 dB | 141 mV | 135 µs |
+
+- **Crossover:** the target is about 5 kHz. Every 5 kHz row meets the margins with nominal parts, but
+  4.5 kHz leaves more room for [component tolerances](robustness.md). The price is about 10 mV of
+  deviation. The deviation limit is still the one derived for 5 kHz.
 - **Zeros on the resonance** are the usual starting point. With $\zeta = 0.7$ they miss the phase
   target. With $\zeta = 0.3$ they meet it, but the closed-loop poles are drawn to lightly damped zeros
   and the load step settles slowly.
 - **Zeros below the resonance** give more lead at crossover and stay well damped. The cost is less
   integral gain, so the last few tens of millivolts recover slowly, inside the ±1 % band.
-- **The pole** trades phase margin against gain margin. Placing it at 24 kHz would cancel the ESR zero.
-  At 33 kHz neither margin is close to its limit.
+- **The pole** trades phase margin against gain margin and noise. Gain margin has more to spare here, so
+  the pole goes above the ESR zero at 24 kHz rather than on it.
 
 ## Discretization
 
@@ -65,12 +81,12 @@ circle and keeps the integrator at $z = 1$. It gives
 
 $$u[k] = b_0 e[k] + b_1 e[k-1] + b_2 e[k-2] - a_1 u[k-1] - a_2 u[k-2]$$
 
-with $b = (2.5661,\ -4.9291,\ 2.3709)$ and $a = (1,\ -0.98197,\ -0.018032)$ for $e$ in volts and $u$
-as a duty ratio.
+with $b = (2.5845,\ -4.9644,\ 2.3878)$ and $a = (1,\ -0.82860,\ -0.17140)$ for $e$ in volts and $u$
+as the duty ratio at 12 V.
 
-**Prewarping is not used.** Tustin shifts frequencies by $\tan(\omega T/2)/(\omega T/2)$, only 0.8 %
-at 5 kHz. Prewarping there changes the crossover from 5036 Hz to 5002 Hz, the phase margin by 0.03°,
-and the gain margin by 0.06 dB. That is far below the effect of component tolerances.
+**Prewarping is not used.** Tustin shifts frequencies by $\tan(\omega T/2)/(\omega T/2)$, only 0.7 %
+at 4.5 kHz. Prewarping there changes the crossover from 4526 Hz to 4501 Hz, the phase margin by 0.04°,
+and the gain margin by 0.05 dB. That is far below the effect of component tolerances.
 
 ## Stability and margins
 
@@ -78,9 +94,9 @@ At 2 A, from the exact sampled model:
 
 | Input | Crossover | Phase margin | Gain margin | $M_s$ | Largest pole radius |
 |---|---|---|---|---|---|
-| 10 V | 4.32 kHz | 56.3° | 12.1 dB | 1.40 | 0.962 |
-| 12 V | 5.04 kHz | 56.1° | 10.3 dB | 1.50 | 0.956 |
-| 14 V | 5.79 kHz | 55.2° | 8.8 dB | 1.63 | 0.945 |
+| 10 V | 4.51 kHz | 58.0° | 11.6 dB | 1.40 | 0.961 |
+| 12 V | 4.53 kHz | 59.3° | 11.3 dB | 1.40 | 0.961 |
+| 14 V | 4.54 kHz | 60.3° | 11.0 dB | 1.41 | 0.961 |
 
 - **Poles:** the closed-loop poles are the roots of $z\,\det(zI-\Phi)\,a(z) + n(z)\,b(z)$, where
   $n(z)/\det(zI-\Phi)$ is the plant before the computation delay. All lie inside the unit circle. The
@@ -89,9 +105,10 @@ At 2 A, from the exact sampled model:
 - **Nyquist:** the open loop has no poles outside the unit circle, so stability requires no
   encirclement of −1, which the plot confirms.
 - **Sensitivity:** $M_s = \max|1/(1+L)|$ is the inverse of the smallest distance to −1. It bounds both
-  margins at once: the worst value, 1.63, by itself guarantees at least 8.3 dB and 35.8°.
-- **Supply range:** loop gain is proportional to $V_{in}$, so the highest input has the least gain
-  margin. The targets hold without supply feedforward.
+  margins at once: the worst value, 1.41, by itself guarantees at least 10.7 dB and 41.5°.
+- **Supply range:** feedforward makes the crossover almost independent of the input. The small spread left
+  comes from the delay, which depends on the duty. Without feedforward, crossover ranges from 3.9 to
+  5.2 kHz.
 
 The loop gain was also measured by adding a sine to the duty inside the switching simulation. It agrees
 with the model within the 2 % and 1.5° test tolerances at 2, 5, and 15 kHz.
@@ -102,25 +119,26 @@ Worst case over four step positions within the period and both step directions:
 
 | | 10 V | 12 V | 14 V | Limit |
 |---|---|---|---|---|
-| Deviation from 5 V | 156 mV | 141 mV | 133 mV | 175 mV |
-| Settling to ±1 % | 146 µs | 135 µs | 126 µs | 270 µs |
-| Final error | 9.7 mV | 11.0 mV | 12.0 mV | 100 mV |
+| Deviation from 5 V | 148 mV | 147 mV | 146 mV | 175 mV |
+| Settling to ±1 % | 144 µs | 147 µs | 149 µs | 270 µs |
+| Error after 1 ms | 9.6 mV | 11.3 mV | 12.6 mV | 100 mV |
 
-These are one-period averages; about ±9 mV of ripple adds to them. The duty stays between 0.19 and
-0.70, so it never reaches the clamps at 0.05 and 0.90, and the linear analysis applies.
+These are one-period averages; about ±9 mV of ripple adds to them. The duty stays between 0.21 and
+0.75, so it never reaches the clamps at 0.05 and 0.90, and the linear analysis applies.
 
-The final error is 0.2 %, although the loop contains an integrator. The controller regulates the
+The remaining error is about 0.2 %, although the loop contains an integrator. The controller regulates the
 *sampled* voltage, and the sample falls near the ripple valley, which is about half the ripple below
 the mean. This is a consequence of the sampling instant and not of loop gain.
 
 **Independent check.** The closed-loop run uses a fast simulator that solves each conduction interval
 exactly (`python/buck/switching.py`). Its duty sequence was replayed in the ngspice circuit, and the
-two period-averaged outputs differ by at most 0.3 mV.
+two period-averaged outputs differ by at most 0.5 mV.
 
 ## Limits of this analysis
 
-- The ADC and PWM have unlimited resolution here. $b_0 = 2.57$ per volt is large: an output change of
+- The ADC and PWM have unlimited resolution here. $b_0 = 2.58$ per volt is large: an output change of
   1 mV moves the duty by 0.26 %, so converter noise and quantization need separate analysis.
-- Margins are for nominal components. Capacitance and ESR tolerances will spread them.
+- Margins are for nominal components. [robustness.md](robustness.md) covers their spread.
+- Feedforward assumes an exact input reading. An error in its gain changes the loop gain by the same ratio.
 - Startup, saturation, and faults are not covered. The clamp here stores the clamped output, which is
   a basic form of anti-windup.

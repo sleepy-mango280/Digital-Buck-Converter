@@ -93,6 +93,8 @@ class Plant:
             t = np.linspace(0, end, self.points)
             states = network.path(self.x, source, t)
         self.record(start, t, states, network)
+        if self.comparator and self.vout[-1].max() > self.p.vout_trip:
+            self.tripped = True
         return start + t[-1]
 
     def freewheel(self, start, stop):

@@ -21,6 +21,15 @@
       ]
     },
     {
+      "label": "Build: STM32 firmware",
+      "type": "shell",
+      "command": "${workspaceFolder}/tools/build_firmware.sh",
+      "group": "build",
+      "problemMatcher": [
+        "$gcc"
+      ]
+    },
+    {
       "label": "Results: power stage",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_power_stage.py",
@@ -59,6 +68,20 @@
       "label": "Results: software in the loop",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_software_loop.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: identification and robustness",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_robustness.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
+      "label": "Results: firmware",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/report_firmware.py",
       "group": "build",
       "problemMatcher": []
     }

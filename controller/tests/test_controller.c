@@ -95,8 +95,8 @@ static void test_prebiased_start(buck_arithmetic arithmetic)
     buck_controller_init(&c, arithmetic);
     in.vout = BUCK_VOUT_REFERENCE / 2;
     const buck_output out = buck_controller_step(&c, &in);
-    const double expected = (double)in.vout / in.vin * BUCK_PREBIAS_GAIN_Q
-                          / (1 << BUCK_FRACTION_BITS) * BUCK_PWM_TICKS;
+    const double expected = (double)in.vout / in.vin * (double)BUCK_PREBIAS_F * BUCK_VIN_NOMINAL
+                          * BUCK_PWM_TICKS;
     CHECK(c.reference_q16 >= in.vout * 65536);
     CHECK(abs((int)out.compare - (int)expected) < BUCK_PWM_TICKS / 25);
 }
@@ -175,16 +175,33 @@ static void test_recovers_from_saturation_without_windup(void)
     buck_compensator_float f;
     buck_compensator_fixed q;
 
-    buck_compensator_float_init(&f, 0);
-    buck_compensator_fixed_init(&q, 0);
+    buck_compensator_float_init(&f, 0, VIN_NORMAL);
+    buck_compensator_fixed_init(&q, 0, VIN_NORMAL);
     for (int n = 0; n < 100000; n++) {
-        CHECK(buck_compensator_float_step(&f, 100) <= MAX_TICKS);
-        CHECK(buck_compensator_fixed_step(&q, 100) <= MAX_TICKS);
+        CHECK(buck_compensator_float_step(&f, 100, VIN_NORMAL) <= MAX_TICKS);
+        CHECK(buck_compensator_fixed_step(&q, 100, VIN_NORMAL) <= MAX_TICKS);
     }
-    CHECK(buck_compensator_float_step(&f, 100) == MAX_TICKS);
-    CHECK(buck_compensator_fixed_step(&q, 100) == MAX_TICKS);
-    CHECK(buck_compensator_float_step(&f, -10) < MAX_TICKS);
-    CHECK(buck_compensator_fixed_step(&q, -10) < MAX_TICKS);
+    CHECK(buck_compensator_float_step(&f, 100, VIN_NORMAL) == MAX_TICKS);
+    CHECK(buck_compensator_fixed_step(&q, 100, VIN_NORMAL) == MAX_TICKS);
+    CHECK(buck_compensator_float_step(&f, -10, VIN_NORMAL) < MAX_TICKS);
+    CHECK(buck_compensator_fixed_step(&q, -10, VIN_NORMAL) < MAX_TICKS);
+}
+
+static void test_feedforward_keeps_duty_times_input_constant(void)
+{
+    buck_compensator_float f;
+    buck_compensator_fixed q;
+
+    buck_compensator_float_init(&f, BUCK_VOUT_REFERENCE, VIN_NORMAL);
+    buck_compensator_fixed_init(&q, BUCK_VOUT_REFERENCE, VIN_NORMAL);
+    const double volts = (double)buck_compensator_fixed_step(&q, 0, VIN_NORMAL) * VIN_NORMAL;
+    for (int vin = BUCK_VIN_UNDER; vin <= BUCK_VIN_OVER; vin++) {
+        const double expected = volts / vin;
+        const int a = buck_compensator_float_step(&f, 0, (uint16_t)vin);
+        const int b = buck_compensator_fixed_step(&q, 0, (uint16_t)vin);
+        CHECK(a - expected < 1.5 && expected - a < 1.5);
+        CHECK(b - expected < 1.5 && expected - b < 1.5);
+    }
 }
 
 static void test_arithmetic_over_full_input_range(void)
@@ -194,14 +211,15 @@ static void test_arithmetic_over_full_input_range(void)
     uint32_t random = 1;
     int largest = 0;
 
-    buck_compensator_float_init(&f, 0);
-    buck_compensator_fixed_init(&q, 0);
+    buck_compensator_float_init(&f, 0, VIN_NORMAL);
+    buck_compensator_fixed_init(&q, 0, VIN_NORMAL);
     for (int n = 0; n < 1000000; n++) {
         random = random * 1664525u + 1013904223u;
         const int32_t range = (n / 1000) % 2 ? 4095 : 20;
         const int32_t error = (int32_t)((random >> 8) % (uint32_t)(2 * range + 1)) - range;
-        const uint16_t a = buck_compensator_float_step(&f, error);
-        const uint16_t b = buck_compensator_fixed_step(&q, error);
+        const uint16_t vin = (uint16_t)((n / 100) * 37 % 4096);
+        const uint16_t a = buck_compensator_float_step(&f, error, vin);
+        const uint16_t b = buck_compensator_fixed_step(&q, error, vin);
         CHECK(a >= MIN_TICKS && a <= MAX_TICKS);
         CHECK(b >= MIN_TICKS && b <= MAX_TICKS);
         largest = abs((int)a - (int)b) > largest ? abs((int)a - (int)b) : largest;
@@ -222,6 +240,7 @@ int main(void)
         test_fault_is_latched_until_disabled(both[n]);
     }
     test_recovers_from_saturation_without_windup();
+    test_feedforward_keeps_duty_times_input_constant();
     test_arithmetic_over_full_input_range();
     printf("all controller tests passed\n");
     return 0;

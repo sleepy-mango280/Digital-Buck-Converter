@@ -53,11 +53,12 @@ def test_full_load_step_scales_with_its_size(vin, loads):
 
 @pytest.mark.parametrize("vins", [(P.vin_min, P.vin_max), (P.vin_max, P.vin_min)])
 @pytest.mark.parametrize("iload", [0.0, P.i_low, P.iout_max])
-def test_input_step_does_not_trip(vins, iload):
+def test_input_step_stays_within_the_load_step_limit(vins, iload):
     scenario = sl.steady(P, vins, [(iload, 0.0)])
     result = sl.run(P, scenario)
     _, error = averaged_error(result, scenario)
     assert sl.first_fault(result) is None
+    assert np.abs(error).max() < LIMITS.deviation
     assert abs(error[-1]) < P.sse_max * P.vout_ref
 
 
@@ -116,12 +117,17 @@ def test_noise_reaches_the_duty_as_the_linear_model_predicts():
     assert result["duty"][sl.SETTLE:].std() == pytest.approx(expected, rel=0.05)
 
 
-def test_frozen_sensor_is_not_caught_by_the_voltage_checks():
+@pytest.mark.parametrize("comparator", [False, True])
+def test_frozen_sensor_needs_the_overvoltage_comparator(comparator):
     code = int(embedded.counts(P, P.vout_ref, P.vout_gain)) - 10
-    result = sl.run(P, sl.steady(P, [P.vin_nom], [(0.0, RATED)], 1000,
+    result = sl.run(P, sl.steady(P, [P.vin_nom], [(0.0, RATED)], 2000, comparator=comparator,
                                  sensor=sl.StuckReading(sl.SETTLE, code)))
-    assert result["vout"].max() > P.vout_over
-    assert sl.first_fault(result) is None
+    if comparator:
+        assert sl.first_fault(result)[1] == sl.Fault.HARDWARE_TRIP
+        assert result["vout"].max() < 1.02 * P.vout_trip
+    else:
+        assert result["vout"].max() > 1.1 * P.vout_trip
+        assert sl.first_fault(result) is None
 
 
 @pytest.mark.parametrize("name", ["Output short, comparator", "Output sensor reads 0 V"])

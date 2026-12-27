@@ -63,8 +63,6 @@ static bool ready_to_start(const buck_input *in)
 
 static void start(buck_controller *c, const buck_input *in)
 {
-    const int64_t ratio = (int64_t)BUCK_PREBIAS_GAIN_Q * in->vout / in->vin;
-    const int32_t duty = ratio < BUCK_DUTY_MAX_Q ? (int32_t)ratio : BUCK_DUTY_MAX_Q;
     const int32_t measured = (int32_t)in->vout * 65536;
 
     c->reference_q16 = measured < TARGET_Q16 ? measured : TARGET_Q16;
@@ -72,9 +70,9 @@ static void start(buck_controller *c, const buck_input *in)
     c->pending_samples = 0;
     c->state = BUCK_SOFT_START;
     if (c->arithmetic == BUCK_ARITHMETIC_FIXED) {
-        buck_compensator_fixed_init(&c->compensator.fixed, duty);
+        buck_compensator_fixed_init(&c->compensator.fixed, in->vout, in->vin);
     } else {
-        buck_compensator_float_init(&c->compensator.floating, duty);
+        buck_compensator_float_init(&c->compensator.floating, in->vout, in->vin);
     }
 }
 
@@ -87,14 +85,14 @@ static void advance_reference(buck_controller *c)
     }
 }
 
-static uint16_t regulate(buck_controller *c, uint16_t vout)
+static uint16_t regulate(buck_controller *c, const buck_input *in)
 {
-    const int32_t error = reference_counts(c) - (int32_t)vout;
+    const int32_t error = reference_counts(c) - (int32_t)in->vout;
 
     if (c->arithmetic == BUCK_ARITHMETIC_FIXED) {
-        return buck_compensator_fixed_step(&c->compensator.fixed, error);
+        return buck_compensator_fixed_step(&c->compensator.fixed, error, in->vin);
     }
-    return buck_compensator_float_step(&c->compensator.floating, error);
+    return buck_compensator_float_step(&c->compensator.floating, error, in->vin);
 }
 
 void buck_controller_init(buck_controller *c, buck_arithmetic arithmetic)
@@ -128,5 +126,5 @@ buck_output buck_controller_step(buck_controller *c, const buck_input *in)
     if (c->state == BUCK_SOFT_START) {
         advance_reference(c);
     }
-    return (buck_output){.compare = regulate(c, in->vout), .gates_on = true};
+    return (buck_output){.compare = regulate(c, in), .gates_on = true};
 }

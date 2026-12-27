@@ -6,69 +6,69 @@
     "1700": 0.00823529411764706
   },
   "accumulator_bounds": {
-    "drive": 69901199550,
-    "history": 1037629354575659008
+    "drive": 70401514365,
+    "history": 1297036692682702848
   },
   "coefficients": [
     {
       "fraction_bits": 12,
       "integral_gain_error": -1.0,
-      "phase": 57.79668691948919,
-      "gain_db": 8.724197352856246
+      "phase": 64.08412206913083,
+      "gain_db": 10.931449978711171
     },
     {
       "fraction_bits": 14,
-      "integral_gain_error": 3.8024676630787466,
-      "phase": 55.45621131152441,
-      "gain_db": 8.853673930364426
+      "integral_gain_error": -1.0000000000000653,
+      "phase": 61.143812061733016,
+      "gain_db": 10.972611452732252
     },
     {
       "fraction_bits": 16,
-      "integral_gain_error": -0.9999999999999437,
-      "phase": 54.91920153379864,
-      "gain_db": 8.78591185682904
+      "integral_gain_error": 0.19208461642803543,
+      "phase": 59.98645618170269,
+      "gain_db": 10.97322488536081
     },
     {
       "fraction_bits": 18,
-      "integral_gain_error": -0.09953731317275971,
-      "phase": 55.12476224780751,
-      "gain_db": 8.804393617890051
+      "integral_gain_error": 0.19208461642797015,
+      "phase": 60.18131375690207,
+      "gain_db": 10.97071943110069
     },
     {
       "fraction_bits": 20,
-      "integral_gain_error": 0.050539801298428166,
-      "phase": 55.20887543983818,
-      "gain_db": 8.80701171182791
+      "integral_gain_error": -0.03143124915224571,
+      "phase": 60.23018739201491,
+      "gain_db": 10.969041899655274
     },
     {
       "fraction_bits": 22,
-      "integral_gain_error": -0.005739116628225016,
-      "phase": 55.20613897061557,
-      "gain_db": 8.806273486449129
+      "integral_gain_error": 0.005821395111069272,
+      "phase": 60.24953851934595,
+      "gain_db": 10.969809307798306
     },
     {
       "fraction_bits": 24,
-      "integral_gain_error": -0.0010492068010320432,
-      "phase": 55.20877390396548,
-      "gain_db": 8.806355627276696
+      "integral_gain_error": 0.0011648145782445773,
+      "phase": 60.248710623442236,
+      "gain_db": 10.969629727354896
     },
     {
       "fraction_bits": 26,
-      "integral_gain_error": 0.0001232706558083052,
-      "phase": 55.20943273007174,
-      "gain_db": 8.80637616191008
+      "integral_gain_error": -0.0011634756882656916,
+      "phase": 60.25039211585289,
+      "gain_db": 10.969638469693814
     },
     {
       "fraction_bits": 28,
-      "integral_gain_error": 0.0001232706558083052,
-      "phase": 55.20913359360627,
-      "gain_db": 8.806378923205623
+      "integral_gain_error": 6.6944498944288e-07,
+      "phase": 60.2502635711911,
+      "gain_db": 10.96965624616853
     },
     {
       "fraction_bits": 30,
-      "integral_gain_error": -2.3289026268469293e-05,
-      "phase": 55.20912614772199,
-      "gain_db": 8.806375689760447
+      "integral_gain_error": 7.34285159442738e-05,
+      "phase": 60.250142988815256,
+      "gain_db": 10.9696548920765
     }
   ],
   "steady_state": [
@@ -157,82 +157,82 @@
       "vin": 10.0,
       "iload": 0.5,
       "ticks": 1700,
-      "duty_levels": 6,
-      "duty_spread": 0.008823529411764675,
+      "duty_levels": 8,
+      "duty_spread": 0.010000000000000009,
       "vout_counts": 2,
-      "mean_error_counts": 0.0019999999999527063
+      "mean_error_counts": 0.007999999999810825
     },
     {
       "vin": 10.0,
       "iload": 1.0,
       "ticks": 1700,
-      "duty_levels": 5,
-      "duty_spread": 0.008235294117647007,
-      "vout_counts": 2,
-      "mean_error_counts": -0.0010000000002037268
-    },
-    {
-      "vin": 10.0,
-      "iload": 2.0,
-      "ticks": 1700,
-      "duty_levels": 6,
-      "duty_spread": 0.008823529411764675,
+      "duty_levels": 8,
+      "duty_spread": 0.010000000000000009,
       "vout_counts": 2,
       "mean_error_counts": 0.007000000000061846
     },
     {
+      "vin": 10.0,
+      "iload": 2.0,
+      "ticks": 1700,
+      "duty_levels": 8,
+      "duty_spread": 0.010000000000000009,
+      "vout_counts": 2,
+      "mean_error_counts": 0.0
+    },
+    {
       "vin": 12.0,
       "iload": 0.5,
       "ticks": 1700,
-      "duty_levels": 6,
+      "duty_levels": 8,
       "duty_spread": 0.00882352941176473,
       "vout_counts": 2,
-      "mean_error_counts": -0.005000000000109139
+      "mean_error_counts": 0.0
     },
     {
       "vin": 12.0,
       "iload": 1.0,
       "ticks": 1700,
-      "duty_levels": 6,
+      "duty_levels": 8,
       "duty_spread": 0.00882352941176473,
       "vout_counts": 2,
-      "mean_error_counts": 0.0039999999999054126
+      "mean_error_counts": 0.0
     },
     {
       "vin": 12.0,
       "iload": 2.0,
       "ticks": 1700,
-      "duty_levels": 5,
-      "duty_spread": 0.008235294117647063,
-      "vout_counts": 2,
-      "mean_error_counts": 0.005999999999858119
-    },
-    {
-      "vin": 14.0,
-      "iload": 0.5,
-      "ticks": 1700,
-      "duty_levels": 6,
-      "duty_spread": 0.00882352941176473,
-      "vout_counts": 2,
-      "mean_error_counts": -0.0039999999999054126
-    },
-    {
-      "vin": 14.0,
-      "iload": 1.0,
-      "ticks": 1700,
-      "duty_levels": 5,
-      "duty_spread": 0.008235294117647063,
+      "duty_levels": 8,
+      "duty_spread": 0.008823529411764675,
       "vout_counts": 2,
       "mean_error_counts": -0.0019999999999527063
     },
     {
       "vin": 14.0,
+      "iload": 0.5,
+      "ticks": 1700,
+      "duty_levels": 7,
+      "duty_spread": 0.007647058823529396,
+      "vout_counts": 2,
+      "mean_error_counts": -0.0010000000002037268
+    },
+    {
+      "vin": 14.0,
+      "iload": 1.0,
+      "ticks": 1700,
+      "duty_levels": 7,
+      "duty_spread": 0.007647058823529396,
+      "vout_counts": 2,
+      "mean_error_counts": 0.0
+    },
+    {
+      "vin": 14.0,
       "iload": 2.0,
       "ticks": 1700,
-      "duty_levels": 5,
-      "duty_spread": 0.008235294117647063,
+      "duty_levels": 7,
+      "duty_spread": 0.007647058823529396,
       "vout_counts": 2,
-      "mean_error_counts": 0.0039999999999054126
+      "mean_error_counts": -0.007000000000061846
     }
   ]
 }

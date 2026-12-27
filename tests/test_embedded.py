@@ -24,14 +24,17 @@ def test_pwm_ticks_match_timer_clock():
 
 
 @pytest.mark.parametrize("fixed_point", [False, True])
-def test_c_code_matches_python_difference_equation(fixed_point):
+@pytest.mark.parametrize("vin", VINS)
+def test_c_code_matches_python_difference_equation(fixed_point, vin):
+    vin_code = int(embedded.counts(P, vin, P.vin_gain))
     rng = np.random.default_rng(2)
     controller = embedded.Controller(fixed_point)
-    start = REFERENCE * P.vin_gain / P.vout_gain / VIN_CODE
-    law = co.DifferenceEquation(*embedded.count_coefficients(P), 0, start, P.duty_min, P.duty_max)
+    start = REFERENCE * P.vin_gain / P.vout_gain / vin_code
+    b, a = embedded.count_coefficients(P)
+    law = co.DifferenceEquation(b * VIN_CODE / vin_code, a, 0, start, P.duty_min, P.duty_max)
     errors = np.concatenate([[0], rng.integers(-15, 16, 1500), rng.integers(-150, 151, 1500)])
     for error in errors:
-        compare, gates, _, _ = controller.step(REFERENCE - error, VIN_CODE, IL_CODE)
+        compare, gates, _, _ = controller.step(REFERENCE - error, vin_code, IL_CODE)
         assert gates
         assert abs(compare - law(-error) * P.pwm_ticks) <= 1
 
@@ -52,7 +55,7 @@ def test_accumulator_has_headroom():
 @pytest.mark.parametrize("vin", VINS)
 def test_quantized_coefficients_keep_the_margins(vin):
     m, gain_error = embedded.quantized_margins(P, embedded.FRACTION_BITS, vin, F)
-    exact = co.margins(F, co.digital_loop(P, vin, P.iout_max, B, A, F))
+    exact = co.margins(F, co.digital_loop(P, vin, P.iout_max, co.feedforward(P, B, vin), A, F))
     assert abs(gain_error) < 1e-3
     assert m.phase == pytest.approx(exact.phase, abs=0.01)
     assert m.gain_db == pytest.approx(exact.gain_db, abs=0.01)
@@ -79,7 +82,7 @@ def test_load_step_limits_with_c_code(fixed_point, vin):
     metrics = closed_loop.load_step_with(
         P, lambda op: embedded.SampledController(P, vin, fixed_point), vin,
         settle_periods=600)[-1]
-    ideal = closed_loop.load_step(P, B, A, vin)[-1]
+    ideal = closed_loop.load_step(P, co.feedforward(P, B, vin), A, vin)[-1]
     assert metrics["deviation"] < limits.deviation
     assert metrics["settling_time"] < limits.settling_time
     assert metrics["deviation"] == pytest.approx(ideal["deviation"], rel=0.03)

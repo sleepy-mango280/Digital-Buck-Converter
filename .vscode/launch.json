@@ -29,6 +29,22 @@
       "program": "${workspaceFolder}/build/controller-sanitized/test_controller",
       "cwd": "${workspaceFolder}",
       "preLaunchTask": "Build and test: C controller"
+    },
+    {
+      "name": "STM32: flash and debug firmware",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "openocd",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/build/firmware/buck_firmware.elf",
+      "device": "STM32G474RE",
+      "configFiles": [
+        "interface/stlink.cfg",
+        "target/stm32g4x.cfg"
+      ],
+      "armToolchainPath": "${workspaceFolder}/.tools/arm-gnu-toolchain/bin",
+      "runToEntryPoint": "main",
+      "preLaunchTask": "Build: STM32 firmware"
     }
   ]
 }

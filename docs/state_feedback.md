@@ -76,6 +76,10 @@ model no longer matches and stability is checked directly. The largest radius is
 
 ## Comparison
 
+To compare the feedback laws alone, both use the 5 kHz crossover target and no supply feedforward, and the
+compensator has its pole at 33 kHz. The final compensator is tuned for tolerances instead and adds
+feedforward, which would help either law.
+
 Margins at 2 A. Load steps are the worst case over four step positions and both directions.
 
 | | Input | Compensator | LQR + Kalman | Target |
