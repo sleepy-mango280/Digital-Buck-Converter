@@ -1,0 +1,212 @@
+{
+  "source": "C controller with a simulated converter; no hardware measurement",
+  "steps": {
+    "load 1 A <-> 2 A, 10 V": {
+      "deviation": 0.15626284440101568,
+      "settling_time": 0.000154,
+      "vout_min": 4.846713565612416,
+      "vout_max": 5.163841692494186,
+      "il_peak": 2.570286131628937,
+      "duty_min": 0.33612132352941176,
+      "duty_max": 0.7031801470588235,
+      "fault": false
+    },
+    "load 0 A <-> 2 A, 10 V": {
+      "deviation": 0.3069151633702072,
+      "settling_time": 0.0002265,
+      "vout_min": 4.6860338251440385,
+      "vout_max": 5.3084904353507465,
+      "il_peak": 2.821345726449488,
+      "duty_min": 0.15005514705882353,
+      "duty_max": 0.8728860294117647,
+      "fault": false
+    },
+    "load 1 A <-> 2 A, 12 V": {
+      "deviation": 0.14189379734672425,
+      "settling_time": 0.0001435,
+      "vout_min": 4.861149909170707,
+      "vout_max": 5.149685131703619,
+      "il_peak": 2.5797890326865005,
+      "duty_min": 0.2509191176470588,
+      "duty_max": 0.6188235294117647,
+      "fault": false
+    },
+    "load 0 A <-> 2 A, 12 V": {
+      "deviation": 0.2749031627296379,
+      "settling_time": 0.000215,
+      "vout_min": 4.7162354487346185,
+      "vout_max": 5.277473341099451,
+      "il_peak": 2.788813689686426,
+      "duty_min": 0.06483455882352941,
+      "duty_max": 0.7895955882352941,
+      "fault": false
+    },
+    "load 1 A <-> 2 A, 14 V": {
+      "deviation": 0.13308603777122485,
+      "settling_time": 0.000134,
+      "vout_min": 4.869541720990837,
+      "vout_max": 5.141072364143578,
+      "il_peak": 2.5875182828740093,
+      "duty_min": 0.18998161764705881,
+      "duty_max": 0.5585110294117647,
+      "fault": false
+    },
+    "load 0 A <-> 2 A, 14 V": {
+      "deviation": 0.27573352556050246,
+      "settling_time": 0.000519,
+      "vout_min": 4.736130735557107,
+      "vout_max": 5.285358903563798,
+      "il_peak": 2.788164286388372,
+      "duty_min": 0.05,
+      "duty_max": 0.7300367647058823,
+      "fault": false
+    },
+    "input 10 V -> 14 V": {
+      "deviation": 0.4670036973118723,
+      "settling_time": 0.000805,
+      "vout_min": 4.998869107811056,
+      "vout_max": 5.476907234167608,
+      "il_peak": 3.4908976597769907,
+      "duty_min": 0.35376838235294117,
+      "duty_max": 0.5222058823529412,
+      "fault": false
+    },
+    "input 14 V -> 10 V": {
+      "deviation": 0.44295370813192037,
+      "settling_time": 0.000776,
+      "vout_min": 4.5489522333080314,
+      "vout_max": 5.0202076651434355,
+      "il_peak": 2.5266591378659404,
+      "duty_min": 0.3579044117647059,
+      "duty_max": 0.5295220588235294,
+      "fault": false
+    }
+  },
+  "faults": {
+    "Output short, comparator": {
+      "fault": "HARDWARE_TRIP",
+      "expected": "HARDWARE_TRIP",
+      "periods_to_gates_off": 4,
+      "il_peak": 4.557299808004814,
+      "vout_max": 5.001476112731217
+    },
+    "Output short, software only": {
+      "fault": "OVERCURRENT",
+      "expected": "OVERCURRENT",
+      "periods_to_gates_off": 4,
+      "il_peak": 5.970785740109704,
+      "vout_max": 5.001476112731217
+    },
+    "Overload, 1 ohm": {
+      "fault": "OVERCURRENT",
+      "expected": "OVERCURRENT",
+      "periods_to_gates_off": 5,
+      "il_peak": 4.530481798223505,
+      "vout_max": 5.000789810427692
+    },
+    "Start into a short": {
+      "fault": "OVERCURRENT",
+      "expected": "OVERCURRENT",
+      "periods_to_gates_off": 24,
+      "il_peak": 3.9382330884127725,
+      "vout_max": 0.07677496069388179
+    },
+    "Input drops to 8 V": {
+      "fault": "INPUT_UNDERVOLTAGE",
+      "expected": "INPUT_UNDERVOLTAGE",
+      "periods_to_gates_off": 4,
+      "il_peak": 1.9886535467943733,
+      "vout_max": 5.005584256906743
+    },
+    "Input rises to 16 V": {
+      "fault": "INPUT_OVERVOLTAGE",
+      "expected": "INPUT_OVERVOLTAGE",
+      "periods_to_gates_off": 4,
+      "il_peak": 3.2779469618611143,
+      "vout_max": 5.137282062062125
+    },
+    "Output sensor reads 0 V": {
+      "fault": "OUTPUT_UNDERVOLTAGE",
+      "expected": "OUTPUT_UNDERVOLTAGE",
+      "periods_to_gates_off": 3,
+      "il_peak": 1.470563606843807,
+      "vout_max": 5.087048881295167
+    },
+    "Start with sensor at 0 V": {
+      "fault": "OUTPUT_UNDERVOLTAGE",
+      "expected": "OUTPUT_UNDERVOLTAGE",
+      "periods_to_gates_off": 54,
+      "il_peak": 2.4766583157650204,
+      "vout_max": 2.9206987415085965
+    }
+  },
+  "noise": {
+    "duty_std": 0.007552331438805642,
+    "vout_average_std": 0.0011267780689732513,
+    "vout_min": 4.99524453085083,
+    "vout_max": 5.0220708914313965
+  },
+  "startup": {
+    "startup, history clamped": {
+      "vout_max": 5.020728519763313,
+      "il_peak": 1.1186766777596284,
+      "largest_shortfall": 0.10878720703125001
+    },
+    "startup, no anti-windup": {
+      "vout_max": 5.020833187251167,
+      "il_peak": 1.1186766777596284,
+      "largest_shortfall": 0.48588632812500016
+    },
+    "startup in C, 14 V, no load": {
+      "vout_min": 0.0,
+      "vout_max": 5.020616106073418,
+      "il_peak": 1.1186766777596284,
+      "final_state": 2,
+      "run_time": 0.005
+    },
+    "startup in C, 14 V, rated load": {
+      "vout_min": -1.7552933195654648e-15,
+      "vout_max": 5.02042832372956,
+      "il_peak": 2.5394581231167734,
+      "final_state": 2,
+      "run_time": 0.005
+    },
+    "startup in C, 10 V, rated load": {
+      "vout_min": 0.0,
+      "vout_max": 5.015331907218297,
+      "il_peak": 2.4450646110573446,
+      "final_state": 2,
+      "run_time": 0.005
+    },
+    "startup in C from 3 V": {
+      "vout_min": 3.0,
+      "vout_max": 5.018629659452689,
+      "il_peak": 0.5372436050759212,
+      "final_state": 2,
+      "run_time": 0.00199
+    }
+  },
+  "frozen_sensor": {
+    "vout_max": 9.178647851150938,
+    "fault": "OVERCURRENT",
+    "delay": 0.02813
+  },
+  "ngspice_max_difference": {
+    "startup": {
+      "vout": 0.00016881442506910815,
+      "il": 0.0009043660864453962
+    },
+    "short": {
+      "vout": 0.002746996445937566,
+      "il": 0.006997988118244314
+    },
+    "sensor_open": {
+      "vout": 0.0009764595063082027,
+      "il": 0.013602552381355881
+    },
+    "input_step": {
+      "vout": 0.00021019121479426417,
+      "il": 0.004053183175027453
+    }
+  }
+}

@@ -57,6 +57,8 @@
     "vin_under": {"value": 9.0, "unit": "V", "note": "input undervoltage"},
     "vin_over": {"value": 15.0, "unit": "V", "note": "input overvoltage"},
     "il_limit": {"value": 3.5, "unit": "A", "note": "sampled inductor current, either direction"},
+    "il_trip": {"value": 4.5, "unit": "A", "note": "assumed hardware comparator threshold"},
+    "trip_delay": {"value": 200e-9, "unit": "s", "note": "assumed comparator and gate delay"},
     "fault_samples": {"value": 3, "unit": "", "note": "consecutive samples for a voltage fault"}
   },
   "targets": {

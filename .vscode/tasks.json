@@ -54,6 +54,13 @@
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_embedded_controller.py",
       "group": "build",
       "problemMatcher": []
+    },
+    {
+      "label": "Results: software in the loop",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_software_loop.py",
+      "group": "build",
+      "problemMatcher": []
     }
   ]
 }

@@ -1,0 +1,10 @@
+Synchronous buck: recorded gate edges, supply and load
+.include parameters.inc
+.include operating_point.inc
+.include gate_waveforms.inc
+.include power_stage.inc
+
+Bload out 0 I=V(iset) + V(gset)*V(out)
+
+.tran 20n {t_stop} 0 20n uic
+.end

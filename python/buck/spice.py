@@ -191,3 +191,29 @@ def replay_load_step(p, op, duties, t_step):
     t_stop = len(duties) / p.fsw
     return run(p, "load_step_replay", "load_step_replay", t_step=t_step, t_stop=t_stop,
                gates=modulated_gates(p, latched, t_stop), **initial_state(op))
+
+
+def edge_source(name, node, intervals, half_edge=1e-9):
+    pairs = "\n".join(f"+ {t:.13e} {v}" for on, off in intervals
+                      for t, v in ((on - half_edge, 0), (on + half_edge, 1),
+                                   (off - half_edge, 1), (off + half_edge, 0)))
+    return f"{name} {node} 0 PWL(0 0\n{pairs})\n"
+
+
+def step_source(name, node, profile, t_edge):
+    pairs = [f"0 {profile[0][1]}"]
+    for (_, before), (t, after) in zip(profile, profile[1:]):
+        pairs += [f"{t:.13e} {before}", f"{t + t_edge:.13e} {after}"]
+    return f"{name} {node} 0 PWL({' '.join(pairs)})\n"
+
+
+def replay_scenario(p, scenario, edges, name):
+    current = [(t, i) for t, i, _ in scenario.load]
+    conductance = [(t, g) for t, _, g in scenario.load]
+    sources = (edge_source("Vgh", "gh", edges["gh"]) + edge_source("Vgl", "gl", edges["gl"])
+               + step_source("Vin", "in", scenario.vin, 1e-9)
+               + step_source("Viset", "iset", current, 1e-9)
+               + step_source("Vgset", "gset", conductance, 1e-9))
+    return run(p, "scenario_replay", f"scenario_{name}", gates=sources,
+               t_stop=scenario.periods / p.fsw, il_init=scenario.initial[0],
+               vc_init=scenario.initial[1])

@@ -1,4 +1,5 @@
 import ctypes
+import fcntl
 import subprocess
 import sys
 from enum import IntEnum
@@ -87,8 +88,14 @@ def header(p):
 
 
 def build():
-    subprocess.run([params.ROOT / "tools" / "build_controller.sh"], check=True,
-                   capture_output=True, text=True)
+    folder = params.ROOT / "build"
+    folder.mkdir(exist_ok=True)
+    with open(folder / "controller.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        result = subprocess.run([params.ROOT / "tools" / "build_controller.sh"],
+                                capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"controller build failed\n{result.stdout}{result.stderr}")
 
 
 class Controller:
