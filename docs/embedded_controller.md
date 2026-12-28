@@ -30,7 +30,7 @@ hardware trip flag, and returns a compare value and a gate-enable flag. The assu
 `IDLE → SOFT_START → RUN`, and any fault leads to `FAULT` with both switches off. A fault is latched
 until enable goes low.
 
-- **Soft-start** ramps the reference at 1 V/ms. Charging the capacitor then takes only $C\,dV/dt = 0.22$ A.
+- **Soft-start** ramps the reference at 1 V/ms. Charging the capacitor then takes only $C dV/dt = 0.22$ A.
   The ramp begins at the measured output and the first duty is $V_{out}/V_{in}$, so a charged output is
   not discharged.
 - **Feedforward** scales the duty by 12 V over the measured input. The reading is limited to 9–15 V, so a
@@ -53,7 +53,9 @@ The overcurrent check sees one sample per period and cannot replace a hardware c
 
 The error is an integer in ADC counts. Duty and coefficients have 30 fraction bits:
 
-$$u = \sum_i b_i\,e_i + \left(f_1 u_1 + f_2 u_2\right)/2^{30},\qquad f_1 + f_2 = 2^{30}.$$
+```math
+u = \sum_i b_i\,e_i + \left(f_1 u_1 + f_2 u_2\right)/2^{30},\qquad f_1 + f_2 = 2^{30}.
+```
 
 **Exact integrator.** The integrator needs $f_1 + f_2 = 1$. Rounding the two separately can break this, so
 $f_1$ is computed as $1 - f_2$. This matters in float too: independent rounding gave
@@ -87,7 +89,7 @@ $9.2\times10^{18}$. The duty is clamped before it returns to 32 bits.
 ## Limit cycles
 
 If one PWM step moves the output by more than one ADC count, no duty may exist that gives zero error, and
-the integrator hunts between neighbors. The condition to avoid this is $V_{in}/N < 1.61$ mV for $N$
+the integrator hunts between neighbors. The condition to avoid this is $V_{in}/N \lt 1.61$ mV for $N$
 timer ticks per period:
 
 | Timer | Ticks | Output step at 14 V | Result in switching simulation |

@@ -27,6 +27,33 @@ averages agree within:
 | Output short at 14 V | 2.8 mV | 7 mA |
 | Sensor failure and shutdown | 0.9 mV | 14 mA |
 
+## Comparison with ngspice and the averaged model
+
+![Load-step responses](../results/load_step_comparison.png)
+
+The same 1 A to 2 A load step at 12 V, simulated in three ways by `scripts/plot_comparison.py`:
+
+| | Controller | Converter | Deviation | Settling to ±1 % | Largest difference from ngspice |
+|---|---|---|---|---|---|
+| ngspice | Floating point | Circuit netlist | 133 mV | 129 µs | |
+| C controller | Compiled C, 12-bit samples, PWM steps | Switching model | 133 mV | 129 µs | 0.9 mV |
+| Averaged model | Floating point | [Nonlinear averaged model](modeling.md) | 142 mV | 137 µs | 9.7 mV |
+
+This is one step position and one direction, so the deviation is below the worst case in the next section.
+
+**Closing the loop in ngspice.** ngspice runs with a prescribed duty sequence, so the loop is closed by
+iteration. The switching model proposes the duty, ngspice runs with it, and the difference between the two
+sampled outputs corrects the next proposal. The result is accepted when the compensator, given ngspice's own
+samples, returns the duty that was applied. Two runs bring the largest mismatch to 0.0001 in duty, equivalent to
+0.04 mV at the sensor or 3 % of one ADC count. Further runs do not improve it much, because ngspice's own
+numerical error is of that size.
+
+**The C controller** differs by less than one ADC count, 1.6 mV.
+
+**The averaged model** is almost uniformly 9 mV low. It has no ripple, so its samples equal its mean. The real
+samples fall near the ripple valley, and the loop holds those at 5 V. The offset matches half the output ripple,
+9.4 mV. Apart from it, the two curves agree within 2.7 mV, the test tolerance.
+
 ## Regulation
 
 Worst case over step positions within the period and both load directions, as one-period averages:

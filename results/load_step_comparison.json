@@ -1,0 +1,27 @@
+{
+  "source": "simulated; no hardware measurement",
+  "responses": {
+    "spice": {
+      "deviation": 0.1331127882456915,
+      "settling_time": 0.0001285,
+      "final_error": 0.011429977184663542
+    },
+    "averaged": {
+      "deviation": 0.14218717483748922,
+      "settling_time": 0.0001365,
+      "final_error": 0.002087177379335614
+    },
+    "software": {
+      "deviation": 0.13312182591977262,
+      "settling_time": 0.0001285,
+      "final_error": 0.011379734774084937
+    }
+  },
+  "largest_difference_from_ngspice": {
+    "averaged": 0.009717597954441715,
+    "software": 0.0008931741443669594
+  },
+  "half_output_ripple": 0.009385184823786074,
+  "ngspice_duty_mismatch": 0.00010443809901039547,
+  "ngspice_runs": 2
+}

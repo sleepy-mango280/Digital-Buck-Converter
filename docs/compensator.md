@@ -10,19 +10,23 @@ The output is sampled at the start of a switching period. The new duty takes eff
 period, which leaves almost a full period for conversion and computation.
 
 A small duty change $\hat d$ moves only the falling edge, so the inductor sees a voltage impulse of
-area $V_{in}\hat d\,T$ at time $DT$. Between edges the circuit is linear, which gives an exact
+area $V_{in}\hat d T$ at time $DT$. Between edges the circuit is linear, which gives an exact
 small-signal model with $\Phi = e^{AT}$:
 
-$$x[k+1] = \Phi x[k] + \Gamma\,\hat d[k-1],\qquad
+```math
+x[k+1] = \Phi x[k] + \Gamma\,\hat d[k-1],\qquad
 \Gamma = e^{A(1-D)T}\begin{bmatrix} V_{in}T/L \\ 0\end{bmatrix},\qquad
-G(z) = z^{-1} C_y (zI-\Phi)^{-1}\Gamma .$$
+G(z) = z^{-1} C_y (zI-\Phi)^{-1}\Gamma .
+```
 
-The total delay is $(1+D)T$, or 14.4 µs at 12 V. The averaged design below uses the usual $1.5\,T$,
-which is slightly pessimistic for $D < 0.5$. All final margins use the exact model.
+The total delay is $(1+D)T$, or 14.4 µs at 12 V. The averaged design below uses the usual $1.5 T$,
+which is slightly pessimistic for $D \lt 0.5$. All final margins use the exact model.
 
 ## Structure
 
-$$C(s) = K\,\frac{1 + 2\zeta s/\omega_z + s^2/\omega_z^2}{s\,(1+s/\omega_p)}$$
+```math
+C(s) = K\,\frac{1 + 2\zeta s/\omega_z + s^2/\omega_z^2}{s\,(1+s/\omega_p)}
+```
 
 The integrator removes static error, the zero pair supplies phase lead, and the pole limits
 high-frequency gain. Phase budget at the chosen crossover of 4.5 kHz:
@@ -30,7 +34,7 @@ high-frequency gain. Phase budget at the chosen crossover of 4.5 kHz:
 | Contribution | Phase |
 |---|---|
 | Plant | −165.5° |
-| Delay, $1.5\,T$ | −24.3° |
+| Delay, $1.5 T$ | −24.3° |
 | Integrator | −90.0° |
 | Zero pair, 900 Hz, $\zeta = 0.7$ | +163.7° |
 | Pole, 45 kHz | −5.7° |
@@ -43,7 +47,9 @@ The gain $K = 678$ follows from $|L(j\omega_c)| = 1$.
 Loop gain is proportional to $V_{in}$, and a supply change otherwise reaches the output before the
 integrator can react. The input voltage is already sampled for protection, so the applied duty is
 
-$$d[k] = u[k]\,\frac{12\ \text{V}}{V_{in}[k]},$$
+```math
+d[k] = u[k]\,\frac{12\ \text{V}}{V_{in}[k]},
+```
 
 where $u$ is the output of the difference equation, the duty at 12 V. This cancels $V_{in}$ in the loop
 gain. The duty limits act on $d$, and the history stores $u$. The correction still arrives one period
@@ -79,7 +85,9 @@ Worst phase and gain margin over 10, 12, and 14 V, and worst 1 A load step at 12
 Tustin's method, $s = \frac{2}{T}\frac{1-z^{-1}}{1+z^{-1}}$, maps the left half-plane into the unit
 circle and keeps the integrator at $z = 1$. It gives
 
-$$u[k] = b_0 e[k] + b_1 e[k-1] + b_2 e[k-2] - a_1 u[k-1] - a_2 u[k-2]$$
+```math
+u[k] = b_0 e[k] + b_1 e[k-1] + b_2 e[k-2] - a_1 u[k-1] - a_2 u[k-2]
+```
 
 with $b = (2.5845,\ -4.9644,\ 2.3878)$ and $a = (1,\ -0.82860,\ -0.17140)$ for $e$ in volts and $u$
 as the duty ratio at 12 V.
@@ -98,7 +106,7 @@ At 2 A, from the exact sampled model:
 | 12 V | 4.53 kHz | 59.3° | 11.3 dB | 1.40 | 0.961 |
 | 14 V | 4.54 kHz | 60.3° | 11.0 dB | 1.41 | 0.961 |
 
-- **Poles:** the closed-loop poles are the roots of $z\,\det(zI-\Phi)\,a(z) + n(z)\,b(z)$, where
+- **Poles:** the closed-loop poles are the roots of $z \det(zI-\Phi) a(z) + n(z) b(z)$, where
   $n(z)/\det(zI-\Phi)$ is the plant before the computation delay. All lie inside the unit circle. The
   tests raise the gain until a pole reaches the circle and recover the gain margin found from the
   frequency response.

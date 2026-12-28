@@ -1,4 +1,4 @@
-#Integral and kalman filter
+# Integral and kalman filter
 
 The design is implemented in `python/buck/state_feedback.py` and analyzed by
 `scripts/plot_state_feedback.py`. All results are calculated or simulated; none are hardware
@@ -11,20 +11,26 @@ With deviations from the 12 V, 2 A operating point, the sampled plant is
 $x[k+1] = \Phi x[k] + \Gamma u[k-1]$ and $y = C_y x$, where $x = (i_L, v_C)$. The regulator state
 also holds the delayed duty and the sum of the output error, $q[k+1] = q[k] + y[k]$:
 
-$$\xi = (i_L,\ v_C,\ u[k-1],\ q),\qquad u[k] = -K\xi[k].$$
+```math
+\xi = (i_L,\ v_C,\ u[k-1],\ q),\qquad u[k] = -K\xi[k].
+```
 
 The controllability matrix has rank 4, so every mode can be moved. The gain minimizes
 
-$$J = \sum_k \frac{y^2}{(35\ \text{mV})^2} + \frac{i_L^2}{(0.16\ \text{A})^2}
- + \frac{q^2}{(0.13\ \text{V})^2} + u^2 .$$
+```math
+J = \sum_k \frac{y^2}{(35\ \text{mV})^2} + \frac{i_L^2}{(0.16\ \text{A})^2}
+ + \frac{q^2}{(0.13\ \text{V})^2} + u^2 .
+```
 
 With $A$ and $B$ the matrices of the regulator model and $Q$ the state weight, the optimal cost is
-$\xi^T S\,\xi$. Setting the derivative of the one-step cost to zero gives
+$\xi^T S \xi$. Setting the derivative of the one-step cost to zero gives
 
-$$K = (1 + B^T S B)^{-1} B^T S A,\qquad S = Q + A^T S A - A^T S B\,K .$$
+```math
+K = (1 + B^T S B)^{-1} B^T S A,\qquad S = Q + A^T S A - A^T S B\,K .
+```
 
 $K = (0.5919,\ 3.3378,\ 1.3410,\ 0.39632)$. The tests check it against python-control and check that
-$\xi^T S\,\xi$ equals the cost summed in simulation.
+$\xi^T S \xi$ equals the cost summed in simulation.
 
 ## Estimator
 
@@ -32,13 +38,17 @@ Only the output voltage is measured, so the current must be estimated. The load 
 modeled as a third state that changes randomly from period to period, $x_e = (i_L, v_C, i_o)$. Each
 period the filter corrects and then predicts:
 
-$$\hat x_e \leftarrow \hat x_e + M\,(y - C_e\hat x_e),\qquad
-\hat x_e[k+1] = \Phi_e\,\hat x_e[k] + \Gamma_e\,u[k-1].$$
+```math
+\hat x_e \leftarrow \hat x_e + M\,(y - C_e\hat x_e),\qquad
+\hat x_e[k+1] = \Phi_e\,\hat x_e[k] + \Gamma_e\,u[k-1].
+```
 
 With process noise $W$ and measurement variance $r$, the prediction covariance $X$ satisfies the dual
 Riccati equation and gives the gain:
 
-$$X = \Phi_e X\Phi_e^T + W - \Phi_e M C_e X\Phi_e^T,\qquad M = \frac{X C_e^T}{C_e X C_e^T + r}.$$
+```math
+X = \Phi_e X\Phi_e^T + W - \Phi_e M C_e X\Phi_e^T,\qquad M = \frac{X C_e^T}{C_e X C_e^T + r}.
+```
 
 The assumed standard deviations are 63 mA per period for the load, 0.014 for the duty, and 2 mV for
 the measurement. The first two are tuning values, not measured noise. A seeded simulation of 4000 runs

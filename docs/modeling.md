@@ -6,14 +6,18 @@ measurements. Notation follows [power_stage.md](power_stage.md).
 
 ## Switched equations
 
-The state is $x = [\,i_L,\ v_C\,]^T$. The output voltage includes the ESR drop:
+The state is $x = [i_L,\ v_C]^T$. The output voltage includes the ESR drop:
 
-$$v_o = v_C + R_C (i_L - i_o).$$
+```math
+v_o = v_C + R_C (i_L - i_o).
+```
 
 In every interval of the period the same two equations hold, and only the switch-node voltage
 $v_{sw}$ differs:
 
-$$L\,\dot{\imath}_L = v_{sw} - R_L i_L - v_o,\qquad C\,\dot v_C = i_L - i_o$$
+```math
+L\,\dot{\imath}_L = v_{sw} - R_L i_L - v_o,\qquad C\,\dot v_C = i_L - i_o
+```
 
 | Interval | Fraction of the period | $v_{sw}$ |
 |---|---|---|
@@ -23,7 +27,9 @@ $$L\,\dot{\imath}_L = v_{sw} - R_L i_L - v_o,\qquad C\,\dot v_C = i_L - i_o$$
 
 In matrix form both switch intervals share
 
-$$A_1 = A_2 = \begin{bmatrix} -\dfrac{R_{on}+R_L+R_C}{L} & -\dfrac1L \\[2mm] \dfrac1C & 0\end{bmatrix}$$
+```math
+A_1 = A_2 = \begin{bmatrix} -\dfrac{R_{on}+R_L+R_C}{L} & -\dfrac1L \\[2mm] \dfrac1C & 0\end{bmatrix}
+```
 
 because the two switches have equal resistance. Switching therefore changes only the *input* of a
 linear circuit, and not its dynamics. State-space averaging normally relies on the ripple being small
@@ -35,22 +41,30 @@ better than is usual for averaged models. It would weaken with unequal switch re
 
 Weighting each interval by its duration,
 
-$$L\,\dot{\imath}_L = (d-\delta)(v_{in} - R_{on} i_L) - (1-d-\delta)R_{on} i_L - 2\delta V_F(i_L) - R_L i_L - v_o .$$
+```math
+L\,\dot{\imath}_L = (d-\delta)(v_{in} - R_{on} i_L) - (1-d-\delta)R_{on} i_L - 2\delta V_F(i_L) - R_L i_L - v_o .
+```
 
-The model is nonlinear in two places: the product $d\,v_{in}$ and the diode law. Setting the
+The model is nonlinear in two places: the product $d v_{in}$ and the diode law. Setting the
 derivatives to zero gives $i_L = I_o$ and an explicit duty,
 
-$$D = \delta + \frac{V_o + I_o[R_L + (1-2\delta)R_{on}] + 2\delta V_F(I_o)}{V_{in}} .$$
+```math
+D = \delta + \frac{V_o + I_o[R_L + (1-2\delta)R_{on}] + 2\delta V_F(I_o)}{V_{in}} .
+```
 
 ## Linearization
 
-The Jacobians at the operating point, for inputs $u = [\,d,\ v_{in},\ i_o\,]^T$, are
+The Jacobians at the operating point, for inputs $u = [d,\ v_{in},\ i_o]^T$, are
 
-$$A = \begin{bmatrix} -\dfrac{R + R_C}{L} & -\dfrac1L \\[2mm] \dfrac1C & 0 \end{bmatrix},\quad
-B = \begin{bmatrix} \dfrac{V_{in}}{L} & \dfrac{D-\delta}{L} & \dfrac{R_C}{L} \\[2mm] 0 & 0 & -\dfrac1C \end{bmatrix},$$
+```math
+A = \begin{bmatrix} -\dfrac{R + R_C}{L} & -\dfrac1L \\[2mm] \dfrac1C & 0 \end{bmatrix},\quad
+B = \begin{bmatrix} \dfrac{V_{in}}{L} & \dfrac{D-\delta}{L} & \dfrac{R_C}{L} \\[2mm] 0 & 0 & -\dfrac1C \end{bmatrix},
+```
 
-$$C_y = [\,R_C\ \ 1\,],\quad D_y = [\,0\ \ 0\ \ {-R_C}\,],\qquad
-R = R_L + (1-2\delta)R_{on} + 2\delta\left(\frac{nV_T}{I_o} + R_S\right).$$
+```math
+C_y = [\,R_C\ \ 1\,],\quad D_y = [\,0\ \ 0\ \ {-R_C}\,],\qquad
+R = R_L + (1-2\delta)R_{on} + 2\delta\left(\frac{nV_T}{I_o} + R_S\right).
+```
 
 The last term in $R$ is the diode's dynamic resistance. In $\partial f/\partial d$ the two $R_{on} i_L$
 terms cancel, so the duty gain is exactly $V_{in}/L$, independent of load. The tests check every entry
@@ -60,9 +74,11 @@ against complex-step derivatives of the nonlinear model, which have no subtracti
 
 With $\Delta(s) = 1 + s(R+R_C)C + s^2LC$,
 
-$$G_{vd} = \frac{V_{in}(1+sR_CC)}{\Delta(s)},\qquad
+```math
+G_{vd} = \frac{V_{in}(1+sR_CC)}{\Delta(s)},\qquad
 G_{vg} = \frac{(D-\delta)(1+sR_CC)}{\Delta(s)},\qquad
-Z_o = \frac{(R+sL)(1+sR_CC)}{\Delta(s)} .$$
+Z_o = \frac{(R+sL)(1+sR_CC)}{\Delta(s)} .
+```
 
 $Z_o$ is defined as $-\hat v_o/\hat\imath_o$.
 
@@ -110,7 +126,7 @@ would change the duty response by 13° at 5 kHz and by 28 % in gain at 1.5 kHz.
 
 The duty is lowered by 0.05 while the supply rises from 12 V to 14 V.
 
-- **Linearized model:** it drops the product $\hat d\,\hat v_{in} = -0.05 \times 2$ V and settles
+- **Linearized model:** it drops the product $\hat d \hat v_{in} = -0.05 \times 2$ V and settles
   0.1 V too high. The simulation confirms an error of 99.7 mV.
 - **Nonlinear averaged model:** it stays within 2 mV of ngspice, once ngspice is averaged over the
   position of the step within the switching period.

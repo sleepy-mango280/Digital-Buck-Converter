@@ -72,6 +72,13 @@
       "problemMatcher": []
     },
     {
+      "label": "Results: load-step comparison",
+      "type": "shell",
+      "command": "${workspaceFolder}/.venv/bin/python scripts/plot_comparison.py",
+      "group": "build",
+      "problemMatcher": []
+    },
+    {
       "label": "Results: identification and robustness",
       "type": "shell",
       "command": "${workspaceFolder}/.venv/bin/python scripts/plot_robustness.py",

@@ -13,13 +13,17 @@ inductor current are recorded for about 51 ms, of which the first 10 ms are disc
 the switching model, with 2 mV and 10 mA rms noise and 12-bit rounding. The output moves by about 0.35 V
 peak to peak. From the [sampled plant](compensator.md), with $d[k]$ the duty applied in period $k$:
 
-$$y[k] = -a_1 y[k-1] - a_2 y[k-2] + b_1 d[k-1] + b_2 d[k-2] = \varphi[k]^T\theta .$$
+```math
+y[k] = -a_1 y[k-1] - a_2 y[k-2] + b_1 d[k-1] + b_2 d[k-2] = \varphi[k]^T\theta .
+```
 
 Recursive least squares updates $\theta$ after each sample. With $z = \varphi$ it is ordinary least squares:
 
-$$g = \frac{Pz}{1 + \varphi^T P z},\qquad
+```math
+g = \frac{Pz}{1 + \varphi^T P z},\qquad
 \theta \leftarrow \theta + g\,(y - \varphi^T\theta),\qquad
-P \leftarrow P - g\,\varphi^T P .$$
+P \leftarrow P - g\,\varphi^T P .
+```
 
 **Ordinary least squares fails here.** Noise in $y$ also enters $\varphi$, so the two are correlated and
 the estimate is biased however long the record is. The damping ratio comes out as 0.95 to 1.0 instead of
