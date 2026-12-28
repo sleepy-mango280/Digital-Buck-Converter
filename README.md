@@ -15,26 +15,6 @@ loop samples near the ripple valley and therefore regulates the mean slightly hi
 
 ## System
 
-```mermaid
-flowchart LR
-  VIN["Input<br/>10–14 V"] --> SW["Half bridge<br/>100 kHz"]
-  SW --> LC["47 µH, 220 µF"]
-  LC --> OUT["Output<br/>5 V, 2 A"]
-
-  subgraph MCU["STM32G474"]
-    ADC["12-bit ADC"] --> CTRL["C controller<br/>soft start, compensator,<br/>feedforward, fault checks"]
-    CTRL --> PWM["High-resolution timer<br/>100 ns dead time"]
-    CMP["Comparators<br/>4.5 A, 5.8 V"] -->|shutdown| PWM
-  end
-
-  VIN -->|voltage| ADC
-  LC -->|current| ADC
-  OUT -->|voltage| ADC
-  LC -->|current| CMP
-  OUT -->|separate divider| CMP
-  PWM -->|gate signals| SW
-```
-
 The controller samples once per period, and the new duty takes effect one period later. It is a compensator
 with an integrator, two zeros, and a pole, in fixed-point arithmetic:
 
